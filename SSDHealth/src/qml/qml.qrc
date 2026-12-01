@@ -1,0 +1,13 @@
+<RCC>
+  <qresource prefix="/qml">
+    <file>Main.qml</file>
+    <file>components/NavButton.qml</file>
+    <file>components/MetricCard.qml</file>
+    <file>pages/OverviewPage.qml</file>
+    <file>pages/DrivesPage.qml</file>
+    <file>pages/ProcessesPage.qml</file>
+    <file>pages/HistoryPage.qml</file>
+    <file>pages/AlertsPage.qml</file>
+    <file>pages/SettingsPage.qml</file>
+  </qresource>
+</RCC>

@@ -1,0 +1,11 @@
+.xmake/
+build/
+*.obj
+*.o
+*.d
+*.exe
+*.app/
+.DS_Store
+*.db
+*.log
+*.user

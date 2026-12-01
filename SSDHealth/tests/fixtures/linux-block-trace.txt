@@ -1,0 +1,5 @@
+SSDHEALTH_BLOCK_V1
+SSDHEALTH_BLOCK_END
+@total_bytes: 12288
+@write_bytes[8, 0, 123, 124]: 4096
+@write_bytes[259, 1, 0, 0]: 8192

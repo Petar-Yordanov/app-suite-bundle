@@ -1,0 +1,7 @@
+{
+  "_fixture_note":"Synthetic restricted/partial Apple-like response; not an authentic Apple hardware capture",
+  "model_name":"Example Apple SSD",
+  "temperature":{"current":39},
+  "power_on_time":{"hours":200},
+  "smartctl":{"exit_status":0}
+}

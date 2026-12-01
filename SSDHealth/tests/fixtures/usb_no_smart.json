@@ -1,0 +1,5 @@
+{
+  "_fixture_note":"Synthetic USB bridge failure fixture: not an actual device report",
+  "smartctl": {"exit_status":2, "messages":[{"string":"Unsupported USB bridge or SMART not passed through"}]},
+  "device":{"name":"/dev/sdx","type":"scsi","protocol":"SCSI"}
+}

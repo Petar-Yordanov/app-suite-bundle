@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import QtQuick.Dialogs as NativeDialogs
 import "qrc:/SharedUI/theme" as Theme
 import "qrc:/SharedUI/components" as Ui
+import "qrc:/SharedUI/controls" as UI
 
 ApplicationWindow {
     id: win
@@ -331,7 +332,7 @@ ApplicationWindow {
             anchors.fill: parent
             spacing: 8
             Label { id: previewTitle; text: "Preview"; Layout.fillWidth: true; font.bold: true; color: textColor; elide: Text.ElideMiddle }
-            ScrollView {
+            UI.ScrollView {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 ScrollBar.vertical: Ui.FScrollBar { orientation: Qt.Vertical }
@@ -400,7 +401,7 @@ ApplicationWindow {
             Label { text: "After complete extraction"; color: textColor }
             Ui.FComboBox { model: ["Ask every time", "Move original to Trash", "Never delete"]; currentIndex: backend.deletePolicy; onActivated: backend.deletePolicy = currentIndex; Layout.fillWidth: true }
             Label { text: "Compression threads (XZ / Zstandard)"; color: textColor }
-            SpinBox { from: 1; to: 16; value: backend.compressionThreads; onValueModified: backend.compressionThreads = value }
+            UI.SpinBox { from: 1; to: 16; value: backend.compressionThreads; onValueModified: backend.compressionThreads = value }
             Label { text: "Keyboard shortcuts"; color: textColor }
             GridLayout {
                 columns: 2

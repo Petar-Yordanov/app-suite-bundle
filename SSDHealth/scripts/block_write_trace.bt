@@ -1,0 +1,24 @@
+// Optional five-second diagnostic. Requires bpftrace and a compatible kernel.
+// Only aggregate bytes, device numbers and numeric issuing-context IDs.
+// No paths, commands, stacks or per-event userspace output.
+config = { max_map_keys = 4096 }
+
+BEGIN {
+    printf("SSDHEALTH_BLOCK_V1\n");
+    @total_bytes = sum(0);
+}
+
+tracepoint:block:block_rq_issue
+/args.bytes > 0 && (args.rwbs[0] == 87 || (args.rwbs[0] == 70 && args.rwbs[1] == 87))/
+{
+    @total_bytes = sum(args.bytes);
+    @write_bytes[args.dev >> 20, args.dev & 1048575, pid, tid] = sum(args.bytes);
+}
+
+interval:s:5 {
+    exit();
+}
+
+END {
+    printf("SSDHEALTH_BLOCK_END\n");
+}

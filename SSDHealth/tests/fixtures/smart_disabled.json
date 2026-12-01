@@ -1,0 +1,5 @@
+{
+  "_fixture_note":"Synthetic disabled SMART fixture",
+  "smartctl": {"exit_status":2, "messages":[{"string":"SMART support is disabled"}]},
+  "smart_support": {"available":true, "enabled":false}
+}

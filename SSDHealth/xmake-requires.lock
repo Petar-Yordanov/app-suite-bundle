@@ -1,0 +1,63 @@
+{
+    __meta__ = {
+        version = "1.0"
+    },
+    ["windows|x64"] = {
+        ["aqt#f56260b5"] = {
+            repo = {
+                branch = "master",
+                commit = "c61f9dadc351f92b68e3f24fe4e322cfa54530e7",
+                url = "https://gitlab.com/tboox/xmake-repo.git"
+            },
+            version = "3.3.0"
+        },
+        ["qt6base#f56260b5"] = {
+            repo = {
+                branch = "master",
+                commit = "c61f9dadc351f92b68e3f24fe4e322cfa54530e7",
+                url = "https://gitlab.com/tboox/xmake-repo.git"
+            },
+            version = "6.9.1"
+        },
+        ["qt6core#f56260b5"] = {
+            repo = {
+                branch = "master",
+                commit = "c61f9dadc351f92b68e3f24fe4e322cfa54530e7",
+                url = "https://gitlab.com/tboox/xmake-repo.git"
+            },
+            version = "6.9.1"
+        },
+        ["qt6gui#f56260b5"] = {
+            repo = {
+                branch = "master",
+                commit = "c61f9dadc351f92b68e3f24fe4e322cfa54530e7",
+                url = "https://gitlab.com/tboox/xmake-repo.git"
+            },
+            version = "6.9.1"
+        },
+        ["qt6qml#f56260b5"] = {
+            repo = {
+                branch = "master",
+                commit = "c61f9dadc351f92b68e3f24fe4e322cfa54530e7",
+                url = "https://gitlab.com/tboox/xmake-repo.git"
+            },
+            version = "6.9.1"
+        },
+        ["qt6quick 6.9.1#f56260b5"] = {
+            repo = {
+                branch = "master",
+                commit = "c61f9dadc351f92b68e3f24fe4e322cfa54530e7",
+                url = "https://gitlab.com/tboox/xmake-repo.git"
+            },
+            version = "6.9.1"
+        },
+        ["sqlite3 3.53.0+400#a0c24696"] = {
+            repo = {
+                branch = "master",
+                commit = "c61f9dadc351f92b68e3f24fe4e322cfa54530e7",
+                url = "https://gitlab.com/tboox/xmake-repo.git"
+            },
+            version = "3.53.0+400"
+        }
+    }
+}

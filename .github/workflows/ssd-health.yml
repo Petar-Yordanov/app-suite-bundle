@@ -1,0 +1,87 @@
+name: Build SSDHealth
+
+# Desktop only: Windows, Linux and macOS. No mobile targets.
+on:
+  push:
+    paths:
+      - 'SSDHealth/**'
+      - '.github/workflows/ssd-health.yml'
+      - 'SharedUI/**'
+  pull_request:
+    paths:
+      - 'SSDHealth/**'
+      - '.github/workflows/ssd-health.yml'
+      - 'SharedUI/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: SSDHealth-${{ matrix.os }}-${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows, arch: x64,   runner: windows-2022, xmake_platform: windows, xmake_arch: x64 }
+          - { os: linux,   arch: x64,   runner: ubuntu-24.04, xmake_platform: linux,   xmake_arch: x86_64 }
+          - { os: macos,   arch: arm64, runner: macos-15,     xmake_platform: macosx,  xmake_arch: arm64 }
+    defaults:
+      run:
+        working-directory: SSDHealth
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Linux build dependencies
+        if: matrix.os == 'linux'
+        working-directory: .
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libx11-dev libxrandr-dev libxfixes-dev libgl-dev libegl-dev libxcb-cursor0 libxkbcommon-x11-0
+
+      - name: Install Xmake
+        uses: xmake-io/github-action-setup-xmake@v1
+        with:
+          xmake-version: '3.1.1'
+
+      # SSDHealth pins its Qt and SQLite packages in xmake-requires.lock.
+      - name: Configure
+        run: xmake f -y -p ${{ matrix.xmake_platform }} -a ${{ matrix.xmake_arch }} -m release
+
+      - name: Build
+        run: xmake build -y
+
+      - name: Unit tests
+        run: xmake run ssdhealth_tests
+      # CI runners cannot verify physical SMART, permission prompts, hotplug, or notarization.
+
+  core-linux:
+    name: SSDHealth-core-linux
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: SSDHealth
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install SQLite development headers
+        run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev
+      - name: Compile and test portable core + native Linux backend
+        run: bash scripts/test_core_linux.sh
+      - name: Validate CLI capability report and complete process export
+        run: bash scripts/test_diagnostics_linux.sh
+      - name: Independently test process activity
+        run: bash scripts/test_activity_linux.sh
+      - name: Independently test desktop and collector policies
+        run: bash scripts/test_desktop_linux.sh
+      - name: Independently test service-device I/O
+        run: bash scripts/test_group_io_linux.sh
+      - name: Independently test trace correlation and Linux report
+        run: bash scripts/test_trace_linux.sh
