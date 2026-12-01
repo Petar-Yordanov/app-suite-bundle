@@ -61,7 +61,7 @@ void ResumeStore::save(const QString& path,qint64 time,qint64 duration){
     if(path.isEmpty()||duration<=0)return;
     auto pos=resumePosition(time,duration);if(!pos){forget(path);return;}
     QFileInfo f(path);if(!f.isFile())return;
-    settings_.setValue(key(path),QVariantMap{{"time",pos},{"duration",duration},{"size",f.size()},{"modified",f.lastModified().toMSecsSinceEpoch()},{"saved",QDateTime::currentMSecsSinceEpoch()}});
+    settings_.setValue(key(path),QVariantMap{{"time",qint64(pos)},{"duration",duration},{"size",f.size()},{"modified",f.lastModified().toMSecsSinceEpoch()},{"saved",QDateTime::currentMSecsSinceEpoch()}});
     // Bound persisted history; pruning is amortized and only scans when full.
     settings_.beginGroup("resume");auto keys=settings_.childKeys();
     if(keys.size()>2000){

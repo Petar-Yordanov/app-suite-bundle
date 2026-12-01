@@ -292,7 +292,12 @@ QImage decodeDetail(const QString& path,const QRect& region){
         renderer.render(&painter,QRectF(QPointF(0,0),QSizeF(reader.size())));painter.end();
         return tile;
     }
-    auto native=QRect(inverseOrientation(region.topLeft(),reader.size(),meta.orientation),inverseOrientation(region.bottomRight(),reader.size(),meta.orientation)).normalized();
+    // Map both inclusive corners into source pixels and rebuild the rectangle
+    // from their min/max. QRect::normalized() on an inverted rect shifts the
+    // swapped edges by one pixel, which shrank rotated tiles.
+    const auto a=inverseOrientation(region.topLeft(),reader.size(),meta.orientation);
+    const auto b=inverseOrientation(region.bottomRight(),reader.size(),meta.orientation);
+    auto native=QRect(QPoint(qMin(a.x(),b.x()),qMin(a.y(),b.y())),QPoint(qMax(a.x(),b.x()),qMax(a.y(),b.y())));
     if(!QRect(QPoint(0,0),reader.size()).contains(native))return {};
     reader.setClipRect(native);
     auto image=reader.read();
