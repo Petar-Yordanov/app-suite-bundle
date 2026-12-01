@@ -7,7 +7,7 @@
 class ProcessModel:public QAbstractListModel {
     Q_OBJECT
 public:
-    enum Role {Pid=Qt::UserRole+1,Identity,Parent,Name,User,Cpu,Memory,VirtualMemory,DiskRead,DiskWrite,NetworkUp,NetworkDown,Threads,Uptime,Path,Command,State};
+    enum Role {Pid=Qt::UserRole+1,Identity,Parent,Name,User,Cpu,Memory,VirtualMemory,DiskRead,DiskWrite,IoRead,IoWrite,NetworkUp,NetworkDown,Threads,Uptime,Path,Command,State};
     explicit ProcessModel(QObject* parent=nullptr):QAbstractListModel(parent){}
     int rowCount(const QModelIndex& parent={})const override{return parent.isValid()?0:int(rows_.size());}
     QVariant data(const QModelIndex&,int role)const override;

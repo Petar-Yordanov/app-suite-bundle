@@ -7,7 +7,7 @@ Number rate(Counter now,Counter before,double seconds){
     if(!now.valid||!before.valid||now.value<before.value||seconds<=0)return {};
     return double(now.value-before.value)/seconds;
 }
-Snapshot Sampler::sample(bool details){auto raw=collectNative(details);nvidiaMetrics(raw);return compare(std::move(raw),std::chrono::steady_clock::now());}
+Snapshot Sampler::sample(bool details,bool traffic){auto raw=collectNative(details,traffic);nvidiaMetrics(raw);return compare(std::move(raw),std::chrono::steady_clock::now());}
 Snapshot Sampler::compare(Raw current,std::chrono::steady_clock::time_point now){
     double elapsed=std::chrono::duration<double>(now-time_).count();
     bool first=time_==std::chrono::steady_clock::time_point{};
@@ -19,6 +19,8 @@ Snapshot Sampler::compare(Raw current,std::chrono::steady_clock::time_point now)
         if(!first&&r.p.identity&&it!=old.end()&&it->second->p.identity==r.p.identity){
             if(auto n=rate(r.cpu,it->second->cpu,elapsed))r.p.cpu=std::clamp(*n/1e7/std::max(1u,cpuCount()),0.,100.);
             r.p.read=rate(r.read,it->second->read,elapsed);r.p.write=rate(r.write,it->second->write,elapsed);
+            r.p.ioRead=rate(r.ioRead,it->second->ioRead,elapsed);r.p.ioWrite=rate(r.ioWrite,it->second->ioWrite,elapsed);
+            r.p.download=rate(r.netRead,it->second->netRead,elapsed);r.p.upload=rate(r.netWrite,it->second->netWrite,elapsed);
             if(r.p.path.empty())r.p.path=it->second->p.path;
             if(r.p.command.empty())r.p.command=it->second->p.command;
             if(r.p.user.empty())r.p.user=it->second->p.user;

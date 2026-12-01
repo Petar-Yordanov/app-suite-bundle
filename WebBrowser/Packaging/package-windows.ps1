@@ -8,7 +8,7 @@ New-Item -ItemType Directory -Force $bundle, artifacts | Out-Null
 Copy-Item $exe.FullName "$bundle/webbrowser.exe"
 New-Item -ItemType Directory -Force 'dist/deploy-qml' | Out-Null
 Copy-Item UI/Main.qml, UI/DesktopPage.qml 'dist/deploy-qml'
-& "$env:QT_ROOT_DIR/bin/windeployqt.exe" --release --no-compiler-runtime --qmldir "$PWD/dist/deploy-qml" "$bundle/webbrowser.exe"
+& "$env:QT_ROOT_DIR/bin/windeployqt.exe" --release --no-compiler-runtime --qmldir "$PWD/dist/deploy-qml" --qmldir "$PWD/../SharedUI" "$bundle/webbrowser.exe"
 if (!(Get-ChildItem $bundle -Recurse -File -Filter QtWebEngineProcess.exe)) { throw 'QtWebEngineProcess.exe not deployed' }
 $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
 $vs = & $vswhere -latest -version '[17.0,18.0)' -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath

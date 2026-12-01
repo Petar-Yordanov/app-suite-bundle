@@ -5,11 +5,13 @@ on:
     paths:
       - 'DockerGUI/**'
       - '.github/workflows/docker-gui.yml'
+      - 'SharedUI/**'
       - 'tools/publish_release.py'
   pull_request:
     paths:
       - 'DockerGUI/**'
       - '.github/workflows/docker-gui.yml'
+      - 'SharedUI/**'
       - 'tools/publish_release.py'
   workflow_dispatch:
 

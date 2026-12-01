@@ -20,6 +20,8 @@ target("webbrowser")
         target:add("defines", 'BROWSER_VERSION="' .. version .. '"')
     end)
     add_files("Core/*.cpp", "App/*.cpp", "App/*.hpp")
+    -- Shared Findex theme, controls and icons (../SharedUI).
+    add_files("../SharedUI/SharedUI.qrc")
     add_frameworks("QtCore", "QtGui", "QtQml", "QtQuick", "QtQuickControls2", "QtNetwork", "QtSql")
     if is_plat("iphoneos") then
         add_files("Platform/IOSView.mm", "Platform/IOSView.hpp", "UI/ios.qrc")

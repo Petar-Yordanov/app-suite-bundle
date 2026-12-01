@@ -18,6 +18,9 @@ qt_add_executable(webbrowser MANUAL_FINALIZATION
 target_compile_definitions(webbrowser PRIVATE BROWSER_VERSION="${PROJECT_VERSION}")
 set_source_files_properties(Platform/IOSView.mm PROPERTIES COMPILE_FLAGS "-fobjc-arc")
 qt_add_resources(webbrowser ios_ui FILES UI/Main.qml UI/IOSPage.qml UI/Compatibility.html PREFIX "/" BASE UI)
+# Shared Findex theme and controls (../SharedUI), imported by UI/Main.qml.
+qt_add_resources(SHARED_UI_RESOURCES "${CMAKE_CURRENT_SOURCE_DIR}/../SharedUI/SharedUI.qrc")
+target_sources(webbrowser PRIVATE ${SHARED_UI_RESOURCES})
 qt_add_qml_module(webbrowser URI BrowserUI VERSION 1.0
     QML_FILES UI/Main.qml UI/IOSPage.qml
     NO_CACHEGEN NO_LINT)

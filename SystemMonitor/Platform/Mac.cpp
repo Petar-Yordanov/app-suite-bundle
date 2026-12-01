@@ -59,7 +59,7 @@ U ownPid(){return getpid();}
 unsigned cpuCount(){static auto n=std::max(1l,sysconf(_SC_NPROCESSORS_ONLN));return unsigned(n);}
 std::optional<U> processIdentity(U pid){if(auto b=bsd(pid))return id(*b);return {};}
 bool protectPriority(){return setpriority(PRIO_PROCESS,0,-5)==0;}
-Raw collectNative(bool details){
+Raw collectNative(bool details,bool){
     Raw r;natural_t count=0;processor_info_array_t data=nullptr;mach_msg_type_number_t words=0;
     mach_port_t host=mach_host_self();
     if(host_processor_info(host,PROCESSOR_CPU_LOAD_INFO,&count,&data,&words)==KERN_SUCCESS){

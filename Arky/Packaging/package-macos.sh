@@ -16,7 +16,7 @@ cli="$(find build -type f -name arky-cli -print -quit)"
 test -n "$cli"
 cp "$cli" dist/Arky.app/Contents/MacOS/arky-cli
 cp Packaging/Info.plist dist/Arky.app/Contents/Info.plist
-"$QT_ROOT_DIR/bin/macdeployqt" dist/Arky.app -qmldir="$PWD/src/qml" -always-overwrite -executable="$PWD/dist/Arky.app/Contents/MacOS/arky-cli"
+"$QT_ROOT_DIR/bin/macdeployqt" dist/Arky.app -qmldir="$PWD/src/qml" -qmldir="$PWD/../SharedUI" -always-overwrite -executable="$PWD/dist/Arky.app/Contents/MacOS/arky-cli"
 rm -f dist/Arky.app/Contents/PlugIns/sqldrivers/libqsqlodbc.dylib \
       dist/Arky.app/Contents/PlugIns/sqldrivers/libqsqlpsql.dylib \
       dist/Arky.app/Contents/PlugIns/sqldrivers/libqsqlmimer.dylib

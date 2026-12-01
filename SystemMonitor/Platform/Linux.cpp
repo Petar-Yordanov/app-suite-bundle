@@ -60,7 +60,7 @@ U ownPid(){return U(getpid());}
 unsigned cpuCount(){static auto n=std::max(1l,sysconf(_SC_NPROCESSORS_ONLN));return unsigned(n);}
 std::optional<U> processIdentity(U pid){if(auto s=statFor(pid))return integer(s->v[19]);return {};}
 bool protectPriority(){return setpriority(PRIO_PROCESS,0,-5)==0;}
-Raw collectNative(bool details){
+Raw collectNative(bool details,bool){
     Raw r;std::ifstream cpu("/proc/stat");std::string line;
     while(std::getline(cpu,line)){
         std::istringstream in(line);std::string n;in>>n;if(!n.starts_with("cpu"))break;

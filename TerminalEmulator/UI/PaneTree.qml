@@ -2,6 +2,8 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import AppSuite.Terminal 1.0
+import "qrc:/SharedUI/theme" as Theme
+import "qrc:/SharedUI/controls" as UI
 
 Item {
     id: tree
@@ -15,7 +17,7 @@ Item {
         id: leafComponent
         Rectangle {
             color: "transparent"
-            border.color: tree.node && controller.active === tree.node.session ? "#618bdd" : tree.host.lineColor
+            border.color: tree.node && controller.active === tree.node.session ? Theme.AppTheme.accent : tree.host.lineColor
             border.width: 1
             ColumnLayout {
                 anchors.fill: parent; anchors.margins: 1; spacing: 0
@@ -34,11 +36,11 @@ Item {
                             color: tree.host.mutedColor; font.pixelSize: 11; elide: Text.ElideRight
                             Layout.maximumWidth: 220
                         }
-                        ToolButton {
+                        UI.ToolButton {
                             text: "Restart"; visible: !!tree.node && !!tree.node.session && !tree.node.session.running
                             onClicked: tree.node.session.restart()
                         }
-                        ToolButton {
+                        UI.ToolButton {
                             text: "×"
                             onClicked: {
                                 controller.activate(tree.node.session)
@@ -75,7 +77,7 @@ Item {
                             }
                         }
                     }
-                    ScrollBar {
+                    UI.ScrollBar {
                         id: scroll
                         anchors.right: parent.right; anchors.top: parent.top; anchors.bottom: parent.bottom
                         width: 13; orientation: Qt.Vertical
@@ -137,7 +139,7 @@ Item {
                 y: branch.horizontal ? 0 : branch.primaryHeight
                 width: branch.horizontal ? branch.gapSize : branch.width
                 height: branch.horizontal ? branch.height : branch.gapSize
-                color: resizeArea.containsMouse || resizeArea.pressed ? "#618bdd" : tree.host.lineColor
+                color: resizeArea.containsMouse || resizeArea.pressed ? Theme.AppTheme.accent : tree.host.lineColor
                 MouseArea {
                     id: resizeArea
                     anchors.fill: parent

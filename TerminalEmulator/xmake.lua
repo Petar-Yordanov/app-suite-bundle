@@ -76,7 +76,7 @@ end
 target("terminalemulator")
     add_rules("qt.quickapp")
     add_terminal_core()
-    add_files("App/*.cpp", "UI/resources.qrc")
+    add_files("App/*.cpp", "UI/resources.qrc", "../SharedUI/SharedUI.qrc")
     add_files("App/Controller.hpp", "App/Layout.hpp", "App/Session.hpp", "App/TerminalItem.hpp", "App/Updater.hpp")
     if use_qt_packages then add_packages("qt6quick", "qt6widgets") end
     add_frameworks("QtCore", "QtGui", "QtWidgets", "QtQml", "QtQuick", "QtQuickControls2", "QtNetwork")

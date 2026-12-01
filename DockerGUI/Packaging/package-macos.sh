@@ -14,7 +14,7 @@ cp Packaging/Info.plist dist/DockerGUI.app/Contents/Info.plist
 for key in CFBundleShortVersionString CFBundleVersion; do
   /usr/libexec/PlistBuddy -c "Set :$key ${APP_VERSION:-1.0.0}" dist/DockerGUI.app/Contents/Info.plist
 done
-"$QT_ROOT_DIR/bin/macdeployqt" dist/DockerGUI.app -qmldir="$PWD/UI" -always-overwrite
+"$QT_ROOT_DIR/bin/macdeployqt" dist/DockerGUI.app -qmldir="$PWD/UI" -qmldir="$PWD/../SharedUI" -always-overwrite
 # These optional SQL drivers are not used by DockerGUI and depend on
 # external database client libraries that are not shipped with the Qt SDK.
 rm -f dist/DockerGUI.app/Contents/PlugIns/sqldrivers/libqsqlodbc.dylib \

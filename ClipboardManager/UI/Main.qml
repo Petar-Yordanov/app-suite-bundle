@@ -1,6 +1,8 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import "qrc:/SharedUI/theme" as Theme
+import "qrc:/SharedUI/controls" as UI
 
 ApplicationWindow {
     id: root
@@ -12,16 +14,19 @@ ApplicationWindow {
     visible: true
     property bool dark: controller.preferences.theme === "dark" ||
                         (controller.preferences.theme === "system" && Application.styleHints.colorScheme === Qt.Dark)
-    color: dark ? "#181c20" : "#f5f6f8"
+    // Findex theme (SharedUI) follows the ClipDeck theme preference.
+    Binding { target: Theme.AppTheme; property: "mode"; value: root.dark ? "Dark" : "Light" }
+    color: Theme.AppTheme.bg
     palette.window: color
-    palette.windowText: dark ? "#f1f4f6" : "#18242a"
-    palette.base: dark ? "#252a30" : "#ffffff"
-    palette.alternateBase: dark ? "#20252a" : "#e9eef0"
+    palette.windowText: Theme.AppTheme.text
+    palette.base: Theme.AppTheme.surface3
+    palette.alternateBase: Theme.AppTheme.borderSoft
     palette.text: palette.windowText
-    palette.button: dark ? "#30383e" : "#e5ebec"
+    palette.button: Theme.AppTheme.surface
     palette.buttonText: palette.windowText
-    palette.highlight: dark ? "#57b8a9" : "#117b70"
+    palette.highlight: Theme.AppTheme.accent
     palette.highlightedText: "#ffffff"
+    palette.placeholderText: Theme.AppTheme.muted
     onClosing: function(close) { close.accepted = false; controller.hideUi() }
     Shortcut { sequence: "Escape"; onActivated: controller.hideUi() }
 
@@ -39,18 +44,18 @@ ApplicationWindow {
                     Label { text: "Local clipboard history"; font.pixelSize: 12; opacity: 0.7 }
                 }
                 Item { Layout.fillWidth: true }
-                ToolButton {
+                UI.ToolButton {
                     text: controller.paused ? "Resume" : "Pause"
                     onClicked: controller.paused = !controller.paused
                 }
-                ToolButton { text: "Hide"; onClicked: controller.hideUi() }
+                UI.ToolButton { text: "Hide"; onClicked: controller.hideUi() }
             }
         }
-        TabBar {
+        UI.TabBar {
             id: tabs
             Layout.fillWidth: true
-            TabButton { text: "History" }
-            TabButton { text: "Settings" }
+            UI.TabButton { text: "History" }
+            UI.TabButton { text: "Settings" }
         }
     }
     StackLayout {
@@ -61,7 +66,7 @@ ApplicationWindow {
             RowLayout {
                 Layout.fillWidth: true
                 Layout.leftMargin: 16; Layout.rightMargin: 16; Layout.topMargin: 14
-                TextField {
+                UI.TextField {
                     id: search
                     placeholderText: "Search clipboard history"
                     Layout.fillWidth: true
@@ -69,7 +74,7 @@ ApplicationWindow {
                     onTextChanged: controller.search(text)
                     Accessible.name: "Search history"
                 }
-                Button { text: "Clear"; onClicked: confirmClear.open() }
+                UI.Button { text: "Clear"; onClicked: confirmClear.open() }
             }
             Label {
                 Layout.leftMargin: 16
@@ -87,7 +92,7 @@ ApplicationWindow {
                 spacing: 6
                 boundsBehavior: Flickable.StopAtBounds
                 model: controller.entries
-                ScrollBar.vertical: ScrollBar { }
+                ScrollBar.vertical: UI.ScrollBar { }
                 delegate: Rectangle {
                     required property var modelData
                     width: history.width - 10
@@ -95,7 +100,7 @@ ApplicationWindow {
                     radius: 8
                     color: root.palette.base
                     border.width: 1
-                    border.color: root.dark ? "#343b41" : "#dbe2e5"
+                    border.color: Theme.AppTheme.border
                     RowLayout {
                         anchors.fill: parent; anchors.margins: 12
                         spacing: 8
@@ -124,12 +129,12 @@ ApplicationWindow {
                                 elide: Text.ElideRight
                             }
                         }
-                        Button {
+                        UI.Button {
                             text: "Copy"
                             onClicked: controller.restore(modelData.id)
                             Accessible.name: "Restore clipboard entry"
                         }
-                        ToolButton {
+                        UI.ToolButton {
                             text: "×"
                             font.pixelSize: 20
                             onClicked: controller.remove(modelData.id)
@@ -145,7 +150,7 @@ ApplicationWindow {
                 }
             }
         }
-        ScrollView {
+        UI.ScrollView {
             id: settingsView
             clip: true
             contentWidth: availableWidth
@@ -159,13 +164,13 @@ ApplicationWindow {
                     Label { text: "History"; font.bold: true; font.pixelSize: 18 }
                     RowLayout {
                         Label { text: "Maximum entries"; Layout.fillWidth: true }
-                        SpinBox { id: maxCount; from: 1; to: 10000; editable: true; value: Number(controller.preferences.maxEntries) }
+                        UI.SpinBox { id: maxCount; from: 1; to: 10000; editable: true; value: Number(controller.preferences.maxEntries) }
                     }
                     RowLayout {
                         Label { text: "Maximum storage (MiB)"; Layout.fillWidth: true }
-                        SpinBox { id: maxSize; from: 1; to: 8192; editable: true; value: Number(controller.preferences.maxMiB) }
+                        UI.SpinBox { id: maxSize; from: 1; to: 8192; editable: true; value: Number(controller.preferences.maxMiB) }
                     }
-                    CheckBox { id: persist; text: "Keep history between launches"; checked: controller.preferences.persistent }
+                    UI.CheckBox { id: persist; text: "Keep history between launches"; checked: controller.preferences.persistent }
                     Label {
                         Layout.fillWidth: true
                         text: "When disabled, snapshots are kept only for this running session and removed when the app exits or next starts."
@@ -176,7 +181,7 @@ ApplicationWindow {
                     Label { text: "Appearance and access"; font.bold: true; font.pixelSize: 18 }
                     RowLayout {
                         Label { text: "Theme"; Layout.fillWidth: true }
-                        ComboBox {
+                        UI.ComboBox {
                             id: theme
                             model: ["system", "light", "dark"]
                             currentIndex: Math.max(0, model.indexOf(controller.preferences.theme))
@@ -184,9 +189,9 @@ ApplicationWindow {
                     }
                     RowLayout {
                         Label { text: "Global shortcut"; Layout.fillWidth: true }
-                        TextField { id: shortcut; text: controller.preferences.shortcut; placeholderText: "Ctrl+Shift+V"; Layout.preferredWidth: 170 }
+                        UI.TextField { id: shortcut; text: controller.preferences.shortcut; placeholderText: "Ctrl+Shift+V"; Layout.preferredWidth: 170 }
                     }
-                    CheckBox { id: startup; text: "Start automatically at login"; checked: controller.preferences.autostart }
+                    UI.CheckBox { id: startup; text: "Start automatically at login"; checked: controller.preferences.autostart }
                     Label {
                         text: controller.limitations
                         Layout.fillWidth: true; wrapMode: Text.WordWrap
@@ -194,7 +199,7 @@ ApplicationWindow {
                     }
                     Rectangle { Layout.fillWidth: true; height: 1; color: root.palette.alternateBase }
                     Label { text: "Updates"; font.bold: true; font.pixelSize: 18 }
-                    TextField {
+                    UI.TextField {
                         id: feed
                         Layout.fillWidth: true
                         text: controller.preferences.updateFeed
@@ -205,17 +210,17 @@ ApplicationWindow {
                         text: controller.updater.status; font.pixelSize: 12
                     }
                     RowLayout {
-                        Button { text: "Check now"; onClicked: controller.updater.check() }
-                        Button { text: "Open update"; enabled: controller.updater.ready; onClicked: controller.updater.install() }
+                        UI.Button { text: "Check now"; onClicked: controller.updater.check() }
+                        UI.Button { text: "Open update"; enabled: controller.updater.ready; onClicked: controller.updater.install() }
                     }
-                    Button {
+                    UI.Button {
                         text: controller.settingsBusy ? "Saving…" : "Save settings"
                         enabled: !controller.settingsBusy
                         Layout.fillWidth: true
                         onClicked: controller.applySettings(maxCount.value, maxSize.value, persist.checked, theme.currentText,
                             shortcut.text, startup.checked, feed.text)
                     }
-                    Button { text: "Quit ClipDeck"; Layout.fillWidth: true; onClicked: controller.quit() }
+                    UI.Button { text: "Quit ClipDeck"; Layout.fillWidth: true; onClicked: controller.quit() }
                 }
             }
         }
@@ -229,7 +234,7 @@ ApplicationWindow {
             elide: Text.ElideRight; font.pixelSize: 12
         }
     }
-    Dialog {
+    UI.Dialog {
         id: confirmClear
         anchors.centerIn: parent
         title: "Clear history?"

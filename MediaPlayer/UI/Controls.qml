@@ -1,11 +1,15 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import "qrc:/SharedUI/theme" as Theme
+import "qrc:/SharedUI/controls" as UI
 
-Pane {
+UI.Pane {
     id: root
+    // Findex theme (SharedUI) follows the player theme (applied to the app style hints).
+    Binding { target: Theme.AppTheme; property: "mode"; value: Qt.styleHints.colorScheme === Qt.Dark ? "Dark" : "Light" }
     padding: 8
-    component CompactButton: Button { implicitWidth: Math.max(42,contentItem.implicitWidth+14); implicitHeight: 32; padding: 5 }
+    component CompactButton: UI.Button { implicitWidth: Math.max(42,contentItem.implicitWidth+14); implicitHeight: 32; padding: 5 }
     function time(ms) {
         var sec = Math.max(0, Math.floor(ms / 1000))
         var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60
@@ -23,7 +27,7 @@ Pane {
         RowLayout {
             Layout.fillWidth: true
             Label { text: root.time(progress.pressed ? progress.value : player.position); font.family: "monospace" }
-            Slider {
+            UI.Slider {
                 id: progress
                 from: 0; to: Math.max(1, player.duration); Layout.fillWidth: true
                 enabled: player.seekable
@@ -45,7 +49,7 @@ Pane {
             CompactButton { text: "Next"; enabled: player.hasMedia || player.playlist.length > 0; onClicked: player.next() }
             Item { Layout.fillWidth: true }
             CompactButton { text: player.muted ? "Unmute" : "Mute"; onClicked: player.muted = !player.muted }
-            Slider { from: 0; to: 100; stepSize: 1; value: player.volume; Layout.preferredWidth: 86; onMoved: player.volume = Math.round(value) }
+            UI.Slider { from: 0; to: 100; stepSize: 1; value: player.volume; Layout.preferredWidth: 86; onMoved: player.volume = Math.round(value) }
             Label { text: player.volume + "%"; Layout.preferredWidth: 35 }
             CompactButton { text: "List"; checkable: true; checked: player.panel === "playlist"; onClicked: player.setPanel("playlist") }
             CompactButton { text: "Tracks"; checkable: true; checked: player.panel === "tracks"; onClicked: player.setPanel("tracks") }

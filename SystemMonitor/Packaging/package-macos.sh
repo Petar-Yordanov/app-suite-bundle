@@ -14,7 +14,7 @@ cp Packaging/Info.plist dist/SystemMonitor.app/Contents/Info.plist
 for key in CFBundleShortVersionString CFBundleVersion; do
   /usr/libexec/PlistBuddy -c "Set :$key ${APP_VERSION:-1.0.0}" dist/SystemMonitor.app/Contents/Info.plist
 done
-"$QT_ROOT_DIR/bin/macdeployqt" dist/SystemMonitor.app -qmldir="$PWD/UI" -always-overwrite
+"$QT_ROOT_DIR/bin/macdeployqt" dist/SystemMonitor.app -qmldir="$PWD/UI" -qmldir="$PWD/../SharedUI" -always-overwrite
 # These optional SQL drivers are not used by SystemMonitor and depend on
 # external database client libraries that are not shipped with the Qt SDK.
 rm -f dist/SystemMonitor.app/Contents/PlugIns/sqldrivers/libqsqlodbc.dylib \

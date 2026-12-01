@@ -5,11 +5,13 @@ on:
     paths:
       - 'SystemMonitor/**'
       - '.github/workflows/system-monitor.yml'
+      - 'SharedUI/**'
       - 'tools/publish_release.py'
   pull_request:
     paths:
       - 'SystemMonitor/**'
       - '.github/workflows/system-monitor.yml'
+      - 'SharedUI/**'
       - 'tools/publish_release.py'
   workflow_dispatch:
 

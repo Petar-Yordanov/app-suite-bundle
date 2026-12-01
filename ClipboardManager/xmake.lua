@@ -33,7 +33,7 @@ if has_config("desktop") then
     target("clipdeck")
         add_rules("qt.quickapp")
         add_deps("clipdeck-core")
-        add_files("App/*.cpp", "Platform/Native.cpp", "UI/resources.qrc")
+        add_files("App/*.cpp", "Platform/Native.cpp", "UI/resources.qrc", "../SharedUI/SharedUI.qrc")
         add_files("App/Controller.hpp", "App/Updater.hpp", "Platform/Native.hpp")
         if use_qt_packages then add_packages("qt6quick", "qt6widgets") end
         add_frameworks("QtCore", "QtGui", "QtWidgets", "QtQml", "QtQuick", "QtQuickControls2", "QtNetwork")
@@ -50,7 +50,7 @@ if has_config("desktop") then
         add_rules("qt.quickapp")
         set_default(false)
         add_deps("clipdeck-core")
-        add_files("Tests/QtIntegrationTests.cpp", "App/Controller.cpp", "App/Updater.cpp", "Platform/Native.cpp", "UI/resources.qrc")
+        add_files("Tests/QtIntegrationTests.cpp", "App/Controller.cpp", "App/Updater.cpp", "Platform/Native.cpp", "UI/resources.qrc", "../SharedUI/SharedUI.qrc")
         add_files("App/Controller.hpp", "App/Updater.hpp", "Platform/Native.hpp")
         if use_qt_packages then add_packages("qt6quick", "qt6widgets") end
         add_frameworks("QtCore", "QtGui", "QtWidgets", "QtQml", "QtQuick", "QtQuickControls2", "QtNetwork")

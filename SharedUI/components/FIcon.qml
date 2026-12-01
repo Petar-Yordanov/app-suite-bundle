@@ -12,7 +12,7 @@ Item {
     height: implicitHeight
     Image {
         anchors.fill: parent
-        source: control.name === "" ? "" : "qrc:/qml/assets/icons/" +
+        source: control.name === "" ? "" : "qrc:/SharedUI/assets/icons/" +
                 (Theme.AppTheme.isDark ? "light/" : "dark/") + control.name + ".png"
         fillMode: Image.PreserveAspectFit
         smooth: true

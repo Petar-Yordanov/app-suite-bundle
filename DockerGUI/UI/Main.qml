@@ -3,6 +3,8 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Dialogs
 import QtQuick.Window
+import "qrc:/SharedUI/theme" as Theme
+import "qrc:/SharedUI/controls" as UI
 
 ApplicationWindow {
     id: window
@@ -11,18 +13,21 @@ ApplicationWindow {
     visible: true
     title: "Docker GUI"
     property bool dark: controller.theme === "Dark" || (controller.theme === "System" && Qt.styleHints.colorScheme === Qt.Dark)
-    color: dark ? "#16181c" : "#f4f5f7"
+    // Findex theme (SharedUI) follows the Docker GUI theme preference.
+    Binding { target: Theme.AppTheme; property: "mode"; value: window.dark ? "Dark" : "Light" }
+    color: Theme.AppTheme.bg
     palette.window: color
-    palette.base: dark ? "#20232a" : "#ffffff"
-    palette.alternateBase: dark ? "#262a32" : "#edf0f4"
+    palette.base: Theme.AppTheme.surface3
+    palette.alternateBase: Theme.AppTheme.surface2
     palette.button: palette.alternateBase
-    palette.text: dark ? "#e4e7ec" : "#20242b"
+    palette.text: Theme.AppTheme.text
     palette.buttonText: palette.text
     palette.windowText: palette.text
-    palette.highlight: dark ? "#305c9c" : "#c6dcff"
-    palette.highlightedText: dark ? "#ffffff" : "#142640"
-    property color subtle: dark ? "#a4adbc" : "#5b6573"
-    property color border: dark ? "#333842" : "#d9dde4"
+    palette.highlight: Theme.AppTheme.selected
+    palette.highlightedText: Theme.AppTheme.text
+    palette.placeholderText: Theme.AppTheme.muted
+    property color subtle: Theme.AppTheme.muted
+    property color border: Theme.AppTheme.border
     property var selected: ({})
     property string selectedId: selected.id || ""
     property var pages: ["Containers","Images","Volumes","Networks","Compose","Storage","Statistics"]
@@ -103,7 +108,7 @@ ApplicationWindow {
             Label {text:"Docker GUI"; font.pixelSize: 20; font.weight: Font.DemiBold}
             Item {Layout.fillWidth:true}
             Rectangle {width: 9; height: 9; radius: 5; color:controller.online?"#25a36f":"#d69a45"}
-            ComboBox {
+            UI.ComboBox {
                 id: contexts
                 Layout.preferredWidth: 205
                 textRole: "name"; valueRole: "name"
@@ -118,9 +123,9 @@ ApplicationWindow {
                     controller.switchContext(currentValue)
                 }
             }
-            Button {text:"Discover"; enabled:!controller.busy; onClicked:controller.discover()}
-            Button {text:"Start engine"; enabled:!controller.busy && !controller.online; onClicked:controller.startEngine("")}
-            Button {text:"Settings"; onClicked:settingsDialog.open()}
+            UI.Button {text:"Discover"; enabled:!controller.busy; onClicked:controller.discover()}
+            UI.Button {text:"Start engine"; enabled:!controller.busy && !controller.online; onClicked:controller.startEngine("")}
+            UI.Button {text:"Settings"; onClicked:settingsDialog.open()}
         }
     }
     RowLayout {
@@ -133,20 +138,20 @@ ApplicationWindow {
                 Label {text:"RESOURCES"; color:window.subtle; font.pixelSize:11; font.weight:Font.DemiBold; Layout.bottomMargin:8}
                 Repeater {
                     model:window.pages
-                    delegate: Button {
+                    delegate: UI.Button {
                         required property string modelData
                         Layout.fillWidth:true
                         text:modelData
-                        checkable:true; checked:controller.page===modelData
+                        flat:true; checkable:true; checked:controller.page===modelData
                         onClicked:window.choosePage(modelData)
                     }
                 }
                 Item {Layout.fillHeight:true}
-                Button {text:"Registry login"; Layout.fillWidth:true; enabled:!controller.busy; onClicked:window.actionForm("login")}
-                Button {text:"Registry logout"; Layout.fillWidth:true; enabled:!controller.busy; onClicked:window.actionForm("logout")}
-                Button {text:"Add context"; Layout.fillWidth:true; enabled:!controller.busy; onClicked:window.actionForm("context")}
-                Button {text:"Start WSL engine"; visible:Qt.platform.os==="windows"; Layout.fillWidth:true; enabled:!controller.busy&&!controller.online; onClicked:window.actionForm("wsl")}
-                Button {text:"Prune resources"; Layout.fillWidth:true; enabled:!controller.busy; onClicked:pruneDialog.open()}
+                UI.Button {text:"Registry login"; Layout.fillWidth:true; enabled:!controller.busy; onClicked:window.actionForm("login")}
+                UI.Button {text:"Registry logout"; Layout.fillWidth:true; enabled:!controller.busy; onClicked:window.actionForm("logout")}
+                UI.Button {text:"Add context"; Layout.fillWidth:true; enabled:!controller.busy; onClicked:window.actionForm("context")}
+                UI.Button {text:"Start WSL engine"; visible:Qt.platform.os==="windows"; Layout.fillWidth:true; enabled:!controller.busy&&!controller.online; onClicked:window.actionForm("wsl")}
+                UI.Button {text:"Prune resources"; Layout.fillWidth:true; enabled:!controller.busy; onClicked:pruneDialog.open()}
             }
         }
         ColumnLayout {
@@ -155,13 +160,13 @@ ApplicationWindow {
                 Layout.fillWidth:true
                 Label {text:controller.page; font.pixelSize:25; font.weight:Font.DemiBold}
                 Item {Layout.fillWidth:true}
-                Button {text:"Refresh"; onClicked:controller.refresh()}
-                Button {
+                UI.Button {text:"Refresh"; onClicked:controller.refresh()}
+                UI.Button {
                     visible:controller.page!=="Statistics" && controller.page!=="Storage"
                     text:controller.page==="Images"?"Pull image":controller.page==="Compose"?"Deploy":"Create"
                     enabled:!controller.busy && controller.online; onClicked:window.create()
                 }
-                Button {text:"Build image"; visible:controller.page==="Images"; enabled:!controller.busy&&controller.online; onClicked:window.actionForm("build")}
+                UI.Button {text:"Build image"; visible:controller.page==="Images"; enabled:!controller.busy&&controller.online; onClicked:window.actionForm("build")}
             }
             Label {
                 Layout.fillWidth:true
@@ -177,8 +182,8 @@ ApplicationWindow {
                     id: resources
                     anchors.fill:parent; anchors.margins:1; clip:true
                     model:controller.resources; reuseItems:true; cacheBuffer:280
-                    ScrollBar.vertical:ScrollBar {}
-                    delegate: ItemDelegate {
+                    ScrollBar.vertical:UI.ScrollBar {}
+                    delegate: UI.ItemDelegate {
                         required property var entry
                         width:ListView.view.width
                         height:60
@@ -220,7 +225,7 @@ ApplicationWindow {
                         controller.page==="Images"?["Inspect","Tag","Push","Delete"]:
                         controller.page==="Volumes"||controller.page==="Networks"?["Inspect","Delete"]:
                         controller.page==="Compose"?["Up","Down","Start","Stop","Logs"]:[]
-                    delegate: Button {
+                    delegate: UI.Button {
                         required property string modelData
                         text:modelData; enabled:actions.available
                         onClicked: {
@@ -242,14 +247,14 @@ ApplicationWindow {
             RowLayout {
                 Label {text:"Output"; font.weight:Font.DemiBold}
                 Item {Layout.fillWidth:true}
-                Button {text:"Stop logs"; onClicked:controller.stopOutput()}
-                Button {text:"Cancel operation"; enabled:controller.busy; onClicked:controller.action("cancel",{},{})}
-                Button {text:outputPane.visible?"Hide":"Show"; onClicked:outputPane.visible=!outputPane.visible}
+                UI.Button {text:"Stop logs"; onClicked:controller.stopOutput()}
+                UI.Button {text:"Cancel operation"; enabled:controller.busy; onClicked:controller.action("cancel",{},{})}
+                UI.Button {text:outputPane.visible?"Hide":"Show"; onClicked:outputPane.visible=!outputPane.visible}
             }
-            ScrollView {
+            UI.ScrollView {
                 id: outputPane
                 Layout.fillWidth:true; Layout.preferredHeight:190; clip:true
-                TextArea {
+                UI.TextArea {
                     id: output
                     text:controller.output; readOnly:true; selectByMouse:true
                     textFormat:TextEdit.PlainText
@@ -269,7 +274,7 @@ ApplicationWindow {
             color:window.subtle; text:controller.status
         }
     }
-    Dialog {
+    UI.Dialog {
         id:browserDialog
         property string container:""
         anchors.centerIn:Overlay.overlay; modal:true; title:"Container filesystem"
@@ -280,29 +285,29 @@ ApplicationWindow {
             anchors.fill:parent; spacing:8
             RowLayout {
                 Layout.fillWidth:true
-                Button {
+                UI.Button {
                     text:"Up"
                     onClicked:{
                         let p=controller.filePath.replace(/\/+$/,"")
                         controller.browse(browserDialog.container,p.substring(0,p.lastIndexOf("/"))||"/")
                     }
                 }
-                TextField {id:browserPath; Layout.fillWidth:true; text:controller.filePath; onAccepted:controller.browse(browserDialog.container,text)}
-                Button {text:"Go"; onClicked:controller.browse(browserDialog.container,browserPath.text)}
+                UI.TextField {id:browserPath; Layout.fillWidth:true; text:controller.filePath; onAccepted:controller.browse(browserDialog.container,text)}
+                UI.Button {text:"Go"; onClicked:controller.browse(browserDialog.container,browserPath.text)}
             }
             Label {text:controller.fileStatus; Layout.fillWidth:true; wrapMode:Text.Wrap}
             ListView {
                 id:fileList
                 Layout.fillWidth:true; Layout.fillHeight:true; clip:true; reuseItems:true
                 model:controller.files
-                ScrollBar.vertical:ScrollBar {}
-                delegate:ItemDelegate {
+                ScrollBar.vertical:UI.ScrollBar {}
+                delegate:UI.ItemDelegate {
                     required property var modelData
                     width:ListView.view.width; height:40
                     contentItem:RowLayout {
                         Label {text:modelData.directory?"DIR":"FILE"; color:window.subtle; Layout.preferredWidth:43}
                         Label {text:modelData.name; Layout.fillWidth:true; elide:Text.ElideRight}
-                        Button {
+                        UI.Button {
                             text:"Copy out"
                             onClicked:{
                                 let row={id:browserDialog.container}
@@ -317,7 +322,7 @@ ApplicationWindow {
             }
         }
     }
-    Dialog {
+    UI.Dialog {
         id: formDialog
         anchors.centerIn:Overlay.overlay
         width:Math.min(window.width-80,600)
@@ -336,7 +341,7 @@ ApplicationWindow {
             else controller.action(window.pendingVerb,window.pendingRow,data)
         }
         onClosed:window.currentFields=[]
-        ScrollView {
+        UI.ScrollView {
             anchors.fill:parent; clip:true
             ColumnLayout {
                 id:formColumn
@@ -354,11 +359,11 @@ ApplicationWindow {
                         RowLayout {
                             Layout.fillWidth:true
                             visible:!["multi","check"].includes(fieldRow.modelData.type)
-                            TextField {
+                            UI.TextField {
                                 id:single; Layout.fillWidth:true; text:fieldRow.modelData.value
                                 echoMode:fieldRow.modelData.type==="password"?TextInput.Password:TextInput.Normal
                             }
-                            Button {
+                            UI.Button {
                                 visible:fieldRow.modelData.type==="directory"||fieldRow.modelData.type==="file"
                                 text:"Browse…"
                                 onClicked: {
@@ -368,18 +373,18 @@ ApplicationWindow {
                             FolderDialog {id:folderPicker; onAccepted:single.text=decodeURIComponent(selectedFolder.toString().replace(Qt.platform.os==="windows"?/^file:\/\/\//:/^file:\/\//,""))}
                             FileDialog {id:filePicker; onAccepted:single.text=decodeURIComponent(selectedFile.toString().replace(Qt.platform.os==="windows"?/^file:\/\/\//:/^file:\/\//,""))}
                         }
-                        TextArea {
+                        UI.TextArea {
                             id:multi; visible:fieldRow.modelData.type==="multi"
                             text:fieldRow.modelData.value; Layout.fillWidth:true; Layout.preferredHeight:72
                             wrapMode:TextEdit.WrapAnywhere
                         }
-                        CheckBox {id:check; visible:fieldRow.modelData.type==="check"; text:"Enabled"; checked:fieldRow.modelData.value==="true"}
+                        UI.CheckBox {id:check; visible:fieldRow.modelData.type==="check"; text:"Enabled"; checked:fieldRow.modelData.value==="true"}
                     }
                 }
             }
         }
     }
-    Dialog {
+    UI.Dialog {
         id:confirmDialog
         property string message:""
         property var fields:({})
@@ -388,15 +393,15 @@ ApplicationWindow {
         Label {text:confirmDialog.message; wrapMode:Text.Wrap; width:confirmDialog.availableWidth}
         onAccepted:controller.action(window.pendingVerb,window.pendingRow,fields)
     }
-    Dialog {
+    UI.Dialog {
         id:pruneDialog
         anchors.centerIn:Overlay.overlay; modal:true; title:"Prune unused resources"
         width:440; standardButtons:Dialog.Ok|Dialog.Cancel
         ColumnLayout {
             width:pruneDialog.availableWidth
             Label {Layout.fillWidth:true; wrapMode:Text.Wrap; text:"This permanently removes unused resources from the selected engine. System prune removes stopped containers, unused networks, dangling images and build cache. Review your resources first."}
-            ComboBox {id:pruneResource; model:["container","image","volume","network","system"]; Layout.fillWidth:true}
-            CheckBox {
+            UI.ComboBox {id:pruneResource; model:["container","image","volume","network","system"]; Layout.fillWidth:true}
+            UI.CheckBox {
                 id:pruneAll
                 visible:pruneResource.currentText==="image" || pruneResource.currentText==="volume"
                 text:pruneResource.currentText==="image"?"Include all unused images":"Include unused named volumes"
@@ -405,29 +410,29 @@ ApplicationWindow {
         }
         onAccepted:window.confirm("prune","Prune "+(pruneAll.visible&&pruneAll.checked?"ALL ":"")+"unused "+pruneResource.currentText+" resources on "+controller.context+"?",{resource:pruneResource.currentText,all:pruneAll.visible&&pruneAll.checked})
     }
-    Dialog {
+    UI.Dialog {
         id:settingsDialog
         anchors.centerIn:Overlay.overlay; modal:true; title:"Settings"; width:510
         standardButtons:Dialog.Close
         ColumnLayout {
             width:settingsDialog.availableWidth; spacing:10
             Label {text:"Appearance"}
-            ComboBox {model:["System","Light","Dark"]; currentIndex:model.indexOf(controller.theme); onActivated:controller.theme=currentText; Layout.fillWidth:true}
+            UI.ComboBox {model:["System","Light","Dark"]; currentIndex:model.indexOf(controller.theme); onActivated:controller.theme=currentText; Layout.fillWidth:true}
             RowLayout {
                 Label {text:"Refresh interval (seconds)"; Layout.fillWidth:true}
-                SpinBox {from:2; to:60; value:controller.interval; editable:true; onValueModified:controller.interval=value}
+                UI.SpinBox {from:2; to:60; value:controller.interval; editable:true; onValueModified:controller.interval=value}
             }
-            CheckBox {text:"Try to start a locally installed runtime automatically"; checked:controller.autoStart; onToggled:controller.autoStart=checked}
+            UI.CheckBox {text:"Try to start a locally installed runtime automatically"; checked:controller.autoStart; onToggled:controller.autoStart=checked}
             Label {text:"Refresh shortcut"}
-            TextField {text:controller.refreshKey; Layout.fillWidth:true; onEditingFinished:controller.refreshKey=text}
+            UI.TextField {text:controller.refreshKey; Layout.fillWidth:true; onEditingFinished:controller.refreshKey=text}
             Label {text:"Settings shortcut"}
-            TextField {text:controller.settingsKey; Layout.fillWidth:true; onEditingFinished:controller.settingsKey=text}
+            UI.TextField {text:controller.settingsKey; Layout.fillWidth:true; onEditingFinished:controller.settingsKey=text}
             Label {text:"HTTPS release manifest (optional)"}
-            TextField {text:controller.feed; Layout.fillWidth:true; onEditingFinished:controller.feed=text}
+            UI.TextField {text:controller.feed; Layout.fillWidth:true; onEditingFinished:controller.feed=text}
             Label {text:updater.status; Layout.fillWidth:true; wrapMode:Text.Wrap; color:window.subtle}
             RowLayout {
-                Button {text:"Check updates"; onClicked:updater.check()}
-                Button {text:"Install downloaded update"; enabled:updater.ready; onClicked:updater.install()}
+                UI.Button {text:"Check updates"; onClicked:updater.check()}
+                UI.Button {text:"Install downloaded update"; enabled:updater.ready; onClicked:updater.install()}
             }
         }
     }

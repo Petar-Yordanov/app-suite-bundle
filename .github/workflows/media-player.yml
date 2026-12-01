@@ -5,11 +5,13 @@ on:
     paths:
       - 'MediaPlayer/**'
       - '.github/workflows/media-player.yml'
+      - 'SharedUI/**'
       - 'tools/publish_release.py'
   pull_request:
     paths:
       - 'MediaPlayer/**'
       - '.github/workflows/media-player.yml'
+      - 'SharedUI/**'
       - 'tools/publish_release.py'
   workflow_dispatch:
 

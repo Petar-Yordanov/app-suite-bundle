@@ -2,8 +2,8 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Dialogs as NativeDialogs
-import "theme" as Theme
-import "ui" as Ui
+import "qrc:/SharedUI/theme" as Theme
+import "qrc:/SharedUI/components" as Ui
 
 ApplicationWindow {
     id: win

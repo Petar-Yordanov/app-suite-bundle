@@ -22,6 +22,8 @@ public:
     ~DesktopProfiles() override;
     QQuickWebEngineProfile* normal()const{return normal_;}
     QQuickWebEngineProfile* privateProfile()const{return private_;}
+    Q_INVOKABLE void clearCookies();
+    Q_INVOKABLE void clearCache();
 signals:
     void privateChanged();
 private:

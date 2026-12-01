@@ -21,7 +21,7 @@ cp Packaging/Info.plist "$plist"
 for key in CFBundleShortVersionString CFBundleVersion; do
   /usr/libexec/PlistBuddy -c "Set :$key $APP_VERSION" "$plist"
 done
-"$QT_ROOT_DIR/bin/macdeployqt" dist/MediaPlayer.app -qmldir="$PWD/UI" -always-overwrite
+"$QT_ROOT_DIR/bin/macdeployqt" dist/MediaPlayer.app -qmldir="$PWD/UI" -qmldir="$PWD/../SharedUI" -always-overwrite
 # Keep the upstream relative dylib/plugin layout. Deploy Qt first so its
 # deployment tool doesn't rewrite the vendor runtime's install names.
 ditto "$VLC_SDK_ROOT/lib" dist/MediaPlayer.app/Contents/MacOS/lib

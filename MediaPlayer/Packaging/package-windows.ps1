@@ -6,7 +6,7 @@ if (!$exe) { throw 'mediaplayer.exe was not found' }
 $bundle = Join-Path $PWD 'dist/MediaPlayer'
 New-Item -ItemType Directory -Force $bundle, artifacts | Out-Null
 Copy-Item $exe.FullName "$bundle/mediaplayer.exe"
-& "$env:QT_ROOT_DIR/bin/windeployqt.exe" --release --no-compiler-runtime --qmldir "$PWD/UI" "$bundle/mediaplayer.exe"
+& "$env:QT_ROOT_DIR/bin/windeployqt.exe" --release --no-compiler-runtime --qmldir "$PWD/UI" --qmldir "$PWD/../SharedUI" "$bundle/mediaplayer.exe"
 if ($LASTEXITCODE -ne 0) { throw 'Qt deployment failed' }
 # Bundle the official architecture-matched libVLC DLLs and all its plugins.
 if (!$env:VLC_SDK_ROOT -or !(Test-Path "$env:VLC_SDK_ROOT/libvlc.dll")) { throw 'Set VLC_SDK_ROOT to the official VLC runtime directory' }

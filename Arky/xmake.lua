@@ -35,6 +35,8 @@ target("Arky")
     add_files("src/app/archive_controller.hpp", "src/app/archive_model.hpp", "src/app/Updater.hpp")
     add_headerfiles("src/app/*.hpp")
     add_files("src/qml/qml.qrc")
+    -- Shared Findex theme, components and icons (../SharedUI).
+    add_files("../SharedUI/SharedUI.qrc")
     add_includedirs("src/app", "src/core")
     -- qt6quick supplies QtCore/Gui/Qml/Quick; Qt Quick Controls is loaded
     -- as a QML plugin (not linked as a C++ module). This avoids relying on

@@ -18,7 +18,7 @@ CheckBox {
         Image {
             width: 13; height: 13
             anchors.centerIn: parent
-            source: "qrc:/qml/assets/icons/light/check.png"
+            source: "qrc:/SharedUI/assets/icons/light/check.png"
             visible: control.checked
             fillMode: Image.PreserveAspectFit
         }

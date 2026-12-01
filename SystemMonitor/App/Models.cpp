@@ -19,6 +19,8 @@ QVariant value(const sm::Process& p,int r){
         case ProcessModel::VirtualMemory:return val(p.virtualMemory);
         case ProcessModel::DiskRead:return val(p.read);
         case ProcessModel::DiskWrite:return val(p.write);
+        case ProcessModel::IoRead:return val(p.ioRead);
+        case ProcessModel::IoWrite:return val(p.ioWrite);
         case ProcessModel::NetworkUp:return val(p.upload);
         case ProcessModel::NetworkDown:return val(p.download);
         case ProcessModel::Threads:return val(p.threads);
@@ -30,7 +32,7 @@ QVariant value(const sm::Process& p,int r){
     }
 }
 }
-QHash<int,QByteArray> ProcessModel::roleNames()const{return {{Pid,"pid"},{Identity,"identity"},{Parent,"parentPid"},{Name,"processName"},{User,"user"},{Cpu,"cpu"},{Memory,"memory"},{VirtualMemory,"virtualMemory"},{DiskRead,"diskRead"},{DiskWrite,"diskWrite"},{NetworkUp,"networkUp"},{NetworkDown,"networkDown"},{Threads,"threads"},{Uptime,"uptime"},{Path,"path"},{Command,"command"},{State,"state"}};}
+QHash<int,QByteArray> ProcessModel::roleNames()const{return {{Pid,"pid"},{Identity,"identity"},{Parent,"parentPid"},{Name,"processName"},{User,"user"},{Cpu,"cpu"},{Memory,"memory"},{VirtualMemory,"virtualMemory"},{DiskRead,"diskRead"},{DiskWrite,"diskWrite"},{IoRead,"ioRead"},{IoWrite,"ioWrite"},{NetworkUp,"networkUp"},{NetworkDown,"networkDown"},{Threads,"threads"},{Uptime,"uptime"},{Path,"path"},{Command,"command"},{State,"state"}};}
 QVariant ProcessModel::data(const QModelIndex& i,int role)const{if(auto p=processAt(i.row());i.isValid()&&p)return value(*p,role);return {};}
 QVariantMap ProcessModel::lookup(sm::U pid,QString identity)const{
     for(auto& p:rows_)if(p.pid==pid&&QString::number(p.identity)==identity){

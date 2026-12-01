@@ -6,7 +6,7 @@ if (!$exe) { throw 'Arky.exe was not found' }
 $bundle = Join-Path $PWD 'dist/Arky'
 New-Item -ItemType Directory -Force $bundle, artifacts | Out-Null
 Copy-Item $exe.FullName "$bundle/Arky.exe"
-& "$env:QT_ROOT_DIR/bin/windeployqt.exe" --release --no-compiler-runtime --qmldir "$PWD/src/qml" "$bundle/Arky.exe"
+& "$env:QT_ROOT_DIR/bin/windeployqt.exe" --release --no-compiler-runtime --qmldir "$PWD/src/qml" --qmldir "$PWD/../SharedUI" "$bundle/Arky.exe"
 if ($LASTEXITCODE -ne 0) { throw 'Qt deployment failed' }
 $cli = Get-ChildItem build -Recurse -File -Filter arky-cli.exe | Select-Object -First 1
 if (!$cli) { throw 'arky-cli.exe was not found' }

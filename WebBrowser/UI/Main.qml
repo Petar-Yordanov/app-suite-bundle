@@ -4,6 +4,8 @@ import QtQuick.Controls
 import QtQuick.Controls.Basic as Basic
 import QtQuick.Layouts
 import QtQuick.Dialogs
+import "qrc:/SharedUI/theme" as Theme
+import "qrc:/SharedUI/controls" as UI
 
 ApplicationWindow {
     id: win
@@ -16,14 +18,17 @@ ApplicationWindow {
     property var suggestions: []
     property bool pageFullScreen: false
     property bool dark: browser.options.theme === "Dark" || (browser.options.theme === "System" && Qt.styleHints.colorScheme === Qt.Dark)
-    palette.window: win.dark ? "#17191c" : "#f5f6f8"
-    palette.windowText: win.dark ? "#e7e8eb" : "#20242b"
-    palette.base: win.dark ? "#202329" : "#ffffff"
-    palette.alternateBase: win.dark ? "#2b2e35" : "#eceef2"
-    palette.text: win.dark ? "#e7e8eb" : "#20242b"
-    palette.button: win.dark ? "#2c3037" : "#e5e8ee"
-    palette.buttonText: win.dark ? "#e7e8eb" : "#20242b"
-    palette.highlight: "#3678cb"
+    // Findex theme (SharedUI) follows the browser theme preference.
+    Binding { target: Theme.AppTheme; property: "mode"; value: win.dark ? "Dark" : "Light" }
+    palette.window: Theme.AppTheme.titleBg
+    palette.windowText: Theme.AppTheme.text
+    palette.base: Theme.AppTheme.surface3
+    palette.alternateBase: Theme.AppTheme.surface2
+    palette.text: Theme.AppTheme.text
+    palette.button: Theme.AppTheme.surface2
+    palette.buttonText: Theme.AppTheme.text
+    palette.highlight: Theme.AppTheme.accent
+    palette.placeholderText: Theme.AppTheme.muted
     palette.highlightedText: "#ffffff"
     color: palette.window
     function pageFor(id) {
@@ -113,35 +118,41 @@ ApplicationWindow {
                             model: browser
                             delegate: Rectangle {
                                 required property var browserTab
-                                width: 170; height: 36; radius: 5
-                                color: browser.current===browserTab?win.palette.base:win.palette.button
-                                border.color: browser.current===browserTab?win.palette.highlight:"transparent"
+                                // Findex title-bar tab look (SharedUI theme).
+                                width: 170; height: 36; radius: 9
+                                color: browser.current===browserTab
+                                       ? (Theme.AppTheme.isDark ? "#202633" : "#ffffff")
+                                       : (Theme.AppTheme.isDark ? "#1b2230" : "#e9edf2")
+                                border.width: 1
+                                border.color: browser.current===browserTab
+                                              ? Theme.AppTheme.border
+                                              : (Theme.AppTheme.isDark ? "#2b3443" : "#cfd6df")
                                 RowLayout {
                                     anchors.fill: parent; anchors.margins: 3; spacing: 1
                                     Image { visible: browserTab.icon.toString().length>0; source: browserTab.icon; Layout.preferredWidth: 16; Layout.preferredHeight: 16; sourceSize.width: 16; sourceSize.height: 16 }
-                                    Button { Layout.fillWidth: true; flat: true; text: (browserTab.privateMode?"[P] ":"")+(browserTab.title || browserTab.url.toString().replace("about:blank","New tab")); onClicked: browser.select(browserTab.id); contentItem: Label { text: parent.text; elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter } }
-                                    ToolButton { text: "×"; onClicked: browser.closeTab(browserTab.id) }
+                                    UI.Button { Layout.fillWidth: true; flat: true; text: (browserTab.privateMode?"[P] ":"")+(browserTab.title || browserTab.url.toString().replace("about:blank","New tab")); onClicked: browser.select(browserTab.id); contentItem: Label { text: parent.text; elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter } }
+                                    UI.ToolButton { text: "×"; onClicked: browser.closeTab(browserTab.id) }
                                 }
                             }
                         }
                     }
                 }
-                ToolButton { text: "+"; onClicked: { browser.homeTab(false); win.focusAddress() } }
-                ToolButton { text: "P+"; onClicked: { browser.newTab("about:blank",true); win.focusAddress() } }
-                ToolButton { text: "‹"; enabled: !!browser.current; onClicked: browser.moveTab(browser.current.id,-1) }
-                ToolButton { text: "›"; enabled: !!browser.current; onClicked: browser.moveTab(browser.current.id,1) }
+                UI.ToolButton { text: "+"; onClicked: { browser.homeTab(false); win.focusAddress() } }
+                UI.ToolButton { text: "P+"; onClicked: { browser.newTab("about:blank",true); win.focusAddress() } }
+                UI.ToolButton { text: "‹"; enabled: !!browser.current; onClicked: browser.moveTab(browser.current.id,-1) }
+                UI.ToolButton { text: "›"; enabled: !!browser.current; onClicked: browser.moveTab(browser.current.id,1) }
             }
         }
         RowLayout {
             Layout.fillWidth: true
             visible: !win.pageFullScreen
             spacing: 2
-            ToolButton { text: "←"; enabled: !!win.currentPage && win.currentPage.canGoBack; onClicked: win.currentPage.goBack() }
-            ToolButton { text: "→"; enabled: !!win.currentPage && win.currentPage.canGoForward; onClicked: win.currentPage.goForward() }
-            ToolButton { text: win.currentPage && win.currentPage.loading ? "×" : "↻"; enabled: !!win.currentPage; onClicked: win.currentPage.loading?win.currentPage.stop():win.currentPage.reload() }
+            UI.ToolButton { text: "←"; enabled: !!win.currentPage && win.currentPage.canGoBack; onClicked: win.currentPage.goBack() }
+            UI.ToolButton { text: "→"; enabled: !!win.currentPage && win.currentPage.canGoForward; onClicked: win.currentPage.goForward() }
+            UI.ToolButton { text: win.currentPage && win.currentPage.loading ? "×" : "↻"; enabled: !!win.currentPage; onClicked: win.currentPage.loading?win.currentPage.stop():win.currentPage.reload() }
             Label { text: browser.current && browser.current.url.toString().startsWith("https:") ? "HTTPS" : browser.current && browser.current.url.toString().startsWith("http:") ? "HTTP" : ""; visible: text.length > 0; color: text==="HTTP"?"#d6604c":win.palette.text }
-            ToolButton { text: "Home"; onClicked: if(browser.current)browser.current.navigate(browser.options.homePage) }
-            TextField {
+            UI.ToolButton { text: "Home"; onClicked: if(browser.current)browser.current.navigate(browser.options.homePage) }
+            UI.TextField {
                 id: address; Layout.fillWidth: true
                 placeholderText: "Search or enter a URL"; selectByMouse: true
                 text: browser.current ? browser.current.url.toString() : ""
@@ -149,20 +160,20 @@ ApplicationWindow {
                 onTextEdited: suggestTimer.restart()
                 onActiveFocusChanged: if (!activeFocus) win.suggestions=[]
             }
-            ToolButton { text: "☆"; onClicked: win.editItem(null,false) }
-            ToolButton { text: "☰"; onClicked: mainMenu.popup()
-                Menu {
+            UI.ToolButton { text: "☆"; onClicked: win.editItem(null,false) }
+            UI.ToolButton { text: "☰"; onClicked: mainMenu.popup()
+                UI.Menu {
                     id: mainMenu
-                    MenuItem { text: "Bookmarks"; onTriggered: win.showPanel("Bookmarks") }
-                    MenuItem { text: "History"; onTriggered: win.showPanel("History") }
-                    MenuItem { text: "Downloads"; onTriggered: win.showPanel("Downloads") }
-                    MenuItem { text: "Settings"; onTriggered: win.showPanel("Settings") }
-                    MenuItem { text: "Reopen closed tab"; onTriggered: browser.reopen() }
-                    MenuItem { text: "Find on page"; enabled: !!win.currentPage; onTriggered: win.startFind() }
-                    MenuItem { text: "Zoom in"; enabled: !!win.currentPage; onTriggered: win.currentPage.changeZoom(1) }
-                    MenuItem { text: "Zoom out"; enabled: !!win.currentPage; onTriggered: win.currentPage.changeZoom(-1) }
-                    MenuItem { text: "Reset zoom"; enabled: !!win.currentPage; onTriggered: win.currentPage.changeZoom(0) }
-                    MenuItem { text: "Fullscreen"; onTriggered: win.toggleFullScreen() }
+                    UI.MenuItem { text: "Bookmarks"; onTriggered: win.showPanel("Bookmarks") }
+                    UI.MenuItem { text: "History"; onTriggered: win.showPanel("History") }
+                    UI.MenuItem { text: "Downloads"; onTriggered: win.showPanel("Downloads") }
+                    UI.MenuItem { text: "Settings"; onTriggered: win.showPanel("Settings") }
+                    UI.MenuItem { text: "Reopen closed tab"; onTriggered: browser.reopen() }
+                    UI.MenuItem { text: "Find on page"; enabled: !!win.currentPage; onTriggered: win.startFind() }
+                    UI.MenuItem { text: "Zoom in"; enabled: !!win.currentPage; onTriggered: win.currentPage.changeZoom(1) }
+                    UI.MenuItem { text: "Zoom out"; enabled: !!win.currentPage; onTriggered: win.currentPage.changeZoom(-1) }
+                    UI.MenuItem { text: "Reset zoom"; enabled: !!win.currentPage; onTriggered: win.currentPage.changeZoom(0) }
+                    UI.MenuItem { text: "Fullscreen"; onTriggered: win.toggleFullScreen() }
                 }
             }
         }
@@ -170,7 +181,7 @@ ApplicationWindow {
         ListView {
             Layout.fillWidth:true; Layout.preferredHeight: Math.min(count,8)*38; visible:count>0 && win.panel===""
             model:win.suggestions; clip:true
-            delegate: Button {
+            delegate: UI.Button {
                 required property var modelData
                 width:ListView.view.width; height:38; focusPolicy:Qt.NoFocus
                 text: (modelData.title || "")+"  "+modelData.url
@@ -179,13 +190,13 @@ ApplicationWindow {
         }
         RowLayout {
             visible: win.finding && !win.pageFullScreen; Layout.fillWidth:true
-            TextField { id:findField; Layout.fillWidth:true; placeholderText:"Find on page"; onTextEdited: if(win.currentPage)win.currentPage.searchPage(text,false); onAccepted: if(win.currentPage)win.currentPage.searchPage(text,false) }
+            UI.TextField { id:findField; Layout.fillWidth:true; placeholderText:"Find on page"; onTextEdited: if(win.currentPage)win.currentPage.searchPage(text,false); onAccepted: if(win.currentPage)win.currentPage.searchPage(text,false) }
             Label { text:win.currentPage?win.currentPage.findResult:"" }
-            Button { text:"Previous"; onClicked:if(win.currentPage)win.currentPage.searchPage(findField.text,true) }
-            Button { text:"Next"; onClicked:if(win.currentPage)win.currentPage.searchPage(findField.text,false) }
-            Button { text:"Close"; onClicked:win.endFind() }
+            UI.Button { text:"Previous"; onClicked:if(win.currentPage)win.currentPage.searchPage(findField.text,true) }
+            UI.Button { text:"Next"; onClicked:if(win.currentPage)win.currentPage.searchPage(findField.text,false) }
+            UI.Button { text:"Close"; onClicked:win.endFind() }
         }
-        ProgressBar {
+        UI.ProgressBar {
             Layout.fillWidth: true; implicitHeight: 3
             visible: !!win.currentPage && win.currentPage.loading
             from: 0; to: 100; value: win.currentPage?win.currentPage.loadProgress:0
@@ -218,20 +229,20 @@ ApplicationWindow {
                     RowLayout {
                         Layout.fillWidth: true
                         Label { text: win.panel; font.pixelSize: 23; Layout.fillWidth: true }
-                        Button { text: "Close"; onClicked: win.panel="" }
+                        UI.Button { text: "Close"; onClicked: win.panel="" }
                     }
                     RowLayout {
                         visible: win.panel==="Bookmarks" || win.panel==="History"
                         Layout.fillWidth: true
-                        TextField { id: filter; placeholderText: "Search"; Layout.fillWidth: true; onTextChanged: filterDelay.restart() }
+                        UI.TextField { id: filter; placeholderText: "Search"; Layout.fillWidth: true; onTextChanged: filterDelay.restart() }
                         Timer { id: filterDelay; interval: 150; onTriggered: win.refresh() }
-                        Button { visible: win.panel==="History"; text: "Clear"; onClicked: clearDialog.open() }
+                        UI.Button { visible: win.panel==="History"; text: "Clear"; onClicked: clearDialog.open() }
                     }
                     RowLayout {
                         visible:win.panel==="Bookmarks"; Layout.fillWidth:true
-                        Button { visible: win.panel==="Bookmarks"; text: "New folder"; onClicked: win.editItem(null,true) }
-                        Button { visible: win.panel==="Bookmarks"; text: "Import"; onClicked: importDialog.open() }
-                        Button { visible: win.panel==="Bookmarks"; text: "Export"; onClicked: exportDialog.open() }
+                        UI.Button { visible: win.panel==="Bookmarks"; text: "New folder"; onClicked: win.editItem(null,true) }
+                        UI.Button { visible: win.panel==="Bookmarks"; text: "Import"; onClicked: importDialog.open() }
+                        UI.Button { visible: win.panel==="Bookmarks"; text: "Export"; onClicked: exportDialog.open() }
                         Item { Layout.fillWidth:true }
                     }
                     ListView {
@@ -239,13 +250,13 @@ ApplicationWindow {
                         visible: win.panel==="Bookmarks" || win.panel==="History"
                         Layout.fillWidth: true; Layout.fillHeight: true
                         clip:true; spacing:2
-                        ScrollBar.vertical: ScrollBar {}
+                        ScrollBar.vertical: UI.ScrollBar {}
                         delegate: Rectangle {
                             required property var modelData
                             width: records.width; height: 54; color: win.palette.base
                             RowLayout {
                                 anchors.fill:parent; anchors.margins:5
-                                Button {
+                                UI.Button {
                                     id: recordButton
                                     Layout.fillWidth:true; flat:true
                                     text: (modelData.folder?"[Folder] ":"")+(modelData.path||modelData.title||modelData.url)
@@ -255,8 +266,8 @@ ApplicationWindow {
                                     }
                                     onClicked: if(!modelData.folder) { browser.current.navigate(modelData.url); win.panel="" }
                                 }
-                                Button { visible:win.panel==="Bookmarks"; text:"Edit"; onClicked:win.editItem(modelData,modelData.folder) }
-                                Button { text:"Delete"; onClicked: {deleteDialog.record=modelData; deleteDialog.open()} }
+                                UI.Button { visible:win.panel==="Bookmarks"; text:"Edit"; onClicked:win.editItem(modelData,modelData.folder) }
+                                UI.Button { text:"Delete"; onClicked: {deleteDialog.record=modelData; deleteDialog.open()} }
                             }
                         }
                     }
@@ -265,67 +276,67 @@ ApplicationWindow {
                         visible: win.panel==="Downloads"
                         Layout.fillWidth:true; Layout.fillHeight:true
                         clip:true; spacing:4; model:downloads
-                        ScrollBar.vertical: ScrollBar {}
+                        ScrollBar.vertical: UI.ScrollBar {}
                         delegate: Rectangle {
                             required property var entry
                             width:downloadList.width; height:86; color:win.palette.base
                             ColumnLayout {
                                 anchors.fill:parent; anchors.margins:5
                                 Label { Layout.fillWidth:true; elide:Text.ElideRight; text:entry.name+" - "+entry.state+(entry.privateMode?" [Private]":"") }
-                                ProgressBar { Layout.fillWidth:true; from:0; to:Math.max(1,entry.total); value:Math.max(0,entry.received); indeterminate:entry.total<0&&!entry.finished }
+                                UI.ProgressBar { Layout.fillWidth:true; from:0; to:Math.max(1,entry.total); value:Math.max(0,entry.received); indeterminate:entry.total<0&&!entry.finished }
                                 RowLayout {
                                     Layout.fillWidth:true
                                     Label { text:(entry.received/1048576).toFixed(1)+" MiB"; Layout.fillWidth:true }
-                                    Button { text:"Pause"; visible:entry.canPause; onClicked:downloads.action(entry.id,"pause") }
-                                    Button { text:"Resume"; visible:entry.canResume; onClicked:downloads.action(entry.id,"resume") }
-                                    Button { text:"Retry from start"; visible:entry.canRetry===true; onClicked:downloads.action(entry.id,"retry") }
-                                    Button { text:"Cancel"; visible:entry.canCancel; onClicked:downloads.action(entry.id,"cancel") }
-                                    Button { text:"Folder"; visible:entry.state==="Completed"&&Qt.platform.os!=="ios"; onClicked:downloads.action(entry.id,"folder") }
+                                    UI.Button { text:"Pause"; visible:entry.canPause; onClicked:downloads.action(entry.id,"pause") }
+                                    UI.Button { text:"Resume"; visible:entry.canResume; onClicked:downloads.action(entry.id,"resume") }
+                                    UI.Button { text:"Retry from start"; visible:entry.canRetry===true; onClicked:downloads.action(entry.id,"retry") }
+                                    UI.Button { text:"Cancel"; visible:entry.canCancel; onClicked:downloads.action(entry.id,"cancel") }
+                                    UI.Button { text:"Folder"; visible:entry.state==="Completed"&&Qt.platform.os!=="ios"; onClicked:downloads.action(entry.id,"folder") }
                                 }
                             }
                         }
                     }
-                    Button { visible:win.panel==="Downloads"; text:"Clear finished"; onClicked:downloads.clearFinished() }
-                    ScrollView {
+                    UI.Button { visible:win.panel==="Downloads"; text:"Clear finished"; onClicked:downloads.clearFinished() }
+                    UI.ScrollView {
                         visible: win.panel==="Settings"; Layout.fillWidth:true; Layout.fillHeight:true; clip:true
                         ColumnLayout {
                             width: Math.max(280,parent.width-20); spacing:8
                             Label { text:"Appearance"; font.bold:true }
-                            ComboBox { model:["System","Light","Dark"]; currentIndex:model.indexOf(browser.options.theme); onActivated:browser.setOption("theme",currentText) }
+                            UI.ComboBox { model:["System","Light","Dark"]; currentIndex:model.indexOf(browser.options.theme); onActivated:browser.setOption("theme",currentText) }
                             Label { text:"Search engine URL (%s = search text)" }
-                            TextField { Layout.fillWidth:true; text:browser.options.search; onEditingFinished:browser.setOption("search",text) }
+                            UI.TextField { Layout.fillWidth:true; text:browser.options.search; onEditingFinished:browser.setOption("search",text) }
                             RowLayout {
-                                Button { text:"Google"; onClicked:browser.setOption("search","https://www.google.com/search?q=%s") }
-                                Button { text:"DuckDuckGo"; onClicked:browser.setOption("search","https://duckduckgo.com/?q=%s") }
-                                Button { text:"Bing"; onClicked:browser.setOption("search","https://www.bing.com/search?q=%s") }
+                                UI.Button { text:"Google"; onClicked:browser.setOption("search","https://www.google.com/search?q=%s") }
+                                UI.Button { text:"DuckDuckGo"; onClicked:browser.setOption("search","https://duckduckgo.com/?q=%s") }
+                                UI.Button { text:"Bing"; onClicked:browser.setOption("search","https://www.bing.com/search?q=%s") }
                             }
                             Label { text:"Default download folder (empty = system Downloads)"; visible:Qt.platform.os!=="ios" }
-                            TextField { visible:Qt.platform.os!=="ios"; Layout.fillWidth:true; text:browser.options.downloadDirectory; onEditingFinished:browser.setOption("downloadDirectory",text) }
+                            UI.TextField { visible:Qt.platform.os!=="ios"; Layout.fillWidth:true; text:browser.options.downloadDirectory; onEditingFinished:browser.setOption("downloadDirectory",text) }
                             Label { text:"Home page" }
-                            TextField { Layout.fillWidth:true; text:browser.options.homePage; onEditingFinished:browser.setOption("homePage",text) }
+                            UI.TextField { Layout.fillWidth:true; text:browser.options.homePage; onEditingFinished:browser.setOption("homePage",text) }
                             Label { text:"Session and privacy"; font.bold:true }
-                            Button { text:"Clear cookies"; onClicked:cookieDialog.open() }
-                            Button { text:"Clear HTTP cache"; onClicked:{ if(Qt.platform.os==="ios") { if(win.currentPage)win.currentPage.clearWebsiteData(false) } else profiles.clearCache() } }
+                            UI.Button { text:"Clear cookies"; onClicked:cookieDialog.open() }
+                            UI.Button { text:"Clear HTTP cache"; onClicked:{ if(Qt.platform.os==="ios") { if(win.currentPage)win.currentPage.clearWebsiteData(false) } else profiles.clearCache() } }
                             Repeater {
                                 model:[["restoreTabs","Restore open tabs"],["restoreSelection","Restore active tab"],["restoreClosed","Restore recently closed tabs"],["restoreSessionCookies","Persist session cookies (desktop)"],["recordHistory","Save regular browsing history"],["adBlock","Block known third-party ad/tracker hosts"],["allowSitePopups","Allow automatic site popups"]]
-                                CheckBox { required property var modelData; text:modelData[1]; checked:browser.options[modelData[0]]; enabled:modelData[0]!=="restoreSessionCookies"||Qt.platform.os!=="ios"; onToggled:browser.setOption(modelData[0],checked) }
+                                UI.CheckBox { required property var modelData; text:modelData[1]; checked:browser.options[modelData[0]]; enabled:modelData[0]!=="restoreSessionCookies"||Qt.platform.os!=="ios"; onToggled:browser.setOption(modelData[0],checked) }
                             }
                             Label { text:"Blocked hosts and literal ABP domain/path rules (third party only)"; wrapMode:Text.WordWrap; Layout.fillWidth:true }
-                            TextArea { Layout.fillWidth:true; Layout.preferredHeight:90; text:browser.options.adHosts; onActiveFocusChanged:if(!activeFocus)browser.setOption("adHosts",text) }
+                            UI.TextArea { Layout.fillWidth:true; Layout.preferredHeight:90; text:browser.options.adHosts; onActiveFocusChanged:if(!activeFocus)browser.setOption("adHosts",text) }
                             Label { text:"Allowlist hostnames (one per line)" }
-                            TextArea { Layout.fillWidth:true; Layout.preferredHeight:75; text:browser.options.adExceptions; onActiveFocusChanged:if(!activeFocus)browser.setOption("adExceptions",text) }
+                            UI.TextArea { Layout.fillWidth:true; Layout.preferredHeight:75; text:browser.options.adExceptions; onActiveFocusChanged:if(!activeFocus)browser.setOption("adExceptions",text) }
                             Label { text:"Keyboard shortcuts"; font.bold:true }
                             Repeater {
                                 model:[["newTabKey","New tab"],["privateKey","Private tab"],["closeKey","Close tab"],["reopenKey","Reopen"],["addressKey","Address bar"],["nextKey","Next tab"],["previousKey","Previous tab"],["reloadKey","Reload"],["backKey","Back"],["forwardKey","Forward"],["bookmarkKey","Bookmark"],["historyKey","History"],["downloadsKey","Downloads"],["fullscreenKey","Fullscreen"],["findKey","Find on page"],["zoomInKey","Zoom in"],["zoomOutKey","Zoom out"],["zoomResetKey","Reset zoom"]]
                                 RowLayout {
                                     required property var modelData
                                     Label { text:modelData[1]; Layout.fillWidth:true }
-                                    TextField { text:browser.options[modelData[0]]; onEditingFinished:browser.setOption(modelData[0],text) }
+                                    UI.TextField { text:browser.options[modelData[0]]; onEditingFinished:browser.setOption(modelData[0],text) }
                                 }
                             }
                             Label { visible:Qt.platform.os!=="ios"; text:"Updates (optional HTTPS release feed)"; font.bold:true }
-                            TextField { visible:Qt.platform.os!=="ios"; Layout.fillWidth:true; text:browser.options.updateFeed; onEditingFinished:browser.setOption("updateFeed",text) }
-                            RowLayout { visible:Qt.platform.os!=="ios"; Button { text:"Check"; onClicked:updater.check() } Button { text:"Open installer"; enabled:updater.ready; onClicked:updater.install() } }
+                            UI.TextField { visible:Qt.platform.os!=="ios"; Layout.fillWidth:true; text:browser.options.updateFeed; onEditingFinished:browser.setOption("updateFeed",text) }
+                            RowLayout { visible:Qt.platform.os!=="ios"; UI.Button { text:"Check"; onClicked:updater.check() } UI.Button { text:"Open installer"; enabled:updater.ready; onClicked:updater.install() } }
                             Label { visible:Qt.platform.os!=="ios"; text:updater.status; wrapMode:Text.Wrap; Layout.fillWidth:true }
                         }
                     }
@@ -339,7 +350,7 @@ ApplicationWindow {
         }
         Label { id:toast; visible:text!==""; padding:5; Layout.fillWidth:true; Timer { id:toastTimer; interval:4500; onTriggered:toast.text="" } }
     }
-    Dialog {
+    UI.Dialog {
         id:editor; modal:true; anchors.centerIn:Overlay.overlay
         property var record:null
         property bool folder:false
@@ -350,15 +361,15 @@ ApplicationWindow {
         standardButtons:Dialog.Ok|Dialog.Cancel
         onOpened:parentBox.currentIndex=Math.max(0,parents.findIndex(x=>Number(x.id)===parentId))
         contentItem:ColumnLayout {
-            TextField { id:editName; Layout.fillWidth:true; placeholderText:"Name" }
-            TextField { id:editUrl; visible:!editor.folder; Layout.fillWidth:true; placeholderText:"https://example.com" }
-            ComboBox { id:parentBox; Layout.fillWidth:true; model:editor.parents; textRole:"path"; valueRole:"id" }
+            UI.TextField { id:editName; Layout.fillWidth:true; placeholderText:"Name" }
+            UI.TextField { id:editUrl; visible:!editor.folder; Layout.fillWidth:true; placeholderText:"https://example.com" }
+            UI.ComboBox { id:parentBox; Layout.fillWidth:true; model:editor.parents; textRole:"path"; valueRole:"id" }
         }
         onAccepted: { const p=Number(parentBox.currentValue||0); if(record) browser.editBookmark(record.id,editName.text,p,folder?"":editUrl.text); else if(folder) browser.addFolder(editName.text,p); else if(browser.current) browser.addBookmark(editName.text,editUrl.text,p) }
     }
-    Dialog { id:cookieDialog; title:"Clear saved cookies? You may be signed out."; modal:true; anchors.centerIn:Overlay.overlay; standardButtons:Dialog.Yes|Dialog.No; onAccepted:{ if(Qt.platform.os==="ios") { if(win.currentPage)win.currentPage.clearWebsiteData(true) } else profiles.clearCookies() } }
-    Dialog { id:clearDialog; title:"Clear all browsing history?"; modal:true; anchors.centerIn:Overlay.overlay; standardButtons:Dialog.Yes|Dialog.No; onAccepted:browser.clearHistory() }
-    Dialog { id:deleteDialog; property var record; title:"Delete this entry and any children?"; modal:true; anchors.centerIn:Overlay.overlay; standardButtons:Dialog.Yes|Dialog.No; onAccepted:if(win.panel==="Bookmarks")browser.removeBookmark(record.id);else browser.removeHistory(record.id) }
+    UI.Dialog { id:cookieDialog; title:"Clear saved cookies? You may be signed out."; modal:true; anchors.centerIn:Overlay.overlay; standardButtons:Dialog.Yes|Dialog.No; onAccepted:{ if(Qt.platform.os==="ios") { if(win.currentPage)win.currentPage.clearWebsiteData(true) } else profiles.clearCookies() } }
+    UI.Dialog { id:clearDialog; title:"Clear all browsing history?"; modal:true; anchors.centerIn:Overlay.overlay; standardButtons:Dialog.Yes|Dialog.No; onAccepted:browser.clearHistory() }
+    UI.Dialog { id:deleteDialog; property var record; title:"Delete this entry and any children?"; modal:true; anchors.centerIn:Overlay.overlay; standardButtons:Dialog.Yes|Dialog.No; onAccepted:if(win.panel==="Bookmarks")browser.removeBookmark(record.id);else browser.removeHistory(record.id) }
     FileDialog { id:importDialog; title:"Import bookmarks"; nameFilters:["Bookmark files (*.html *.htm *.json)"]; onAccepted:browser.importBookmarks(selectedFile) }
     FileDialog { id:exportDialog; title:"Export bookmarks"; fileMode:FileDialog.SaveFile; nameFilters:["HTML (*.html)","JSON (*.json)"]; defaultSuffix:"html"; onAccepted:browser.exportBookmarks(selectedFile) }
     Shortcut { sequence:browser.options.newTabKey; onActivated:{browser.homeTab(false);win.focusAddress()} }

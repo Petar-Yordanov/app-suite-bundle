@@ -5,11 +5,13 @@ on:
     paths:
       - 'ClipboardManager/**'
       - '.github/workflows/clipboard-manager.yml'
+      - 'SharedUI/**'
       - 'tools/publish_release.py'
   pull_request:
     paths:
       - 'ClipboardManager/**'
       - '.github/workflows/clipboard-manager.yml'
+      - 'SharedUI/**'
       - 'tools/publish_release.py'
   workflow_dispatch:
 
@@ -161,7 +163,7 @@ jobs:
           $bundle = Join-Path $PWD "dist/ClipDeck"
           New-Item -ItemType Directory -Force $bundle | Out-Null
           Copy-Item $exe.FullName (Join-Path $bundle "clipdeck.exe")
-          & "$env:QT_ROOT_DIR/bin/windeployqt.exe" --release --no-compiler-runtime --qmldir "$PWD/UI" "$bundle/clipdeck.exe"
+          & "$env:QT_ROOT_DIR/bin/windeployqt.exe" --release --no-compiler-runtime --qmldir "$PWD/UI" --qmldir "$PWD/../SharedUI" "$bundle/clipdeck.exe"
           if ($LASTEXITCODE -ne 0) { throw "windeployqt failed" }
 
           # App-local release CRT avoids installing a separate system runtime.
@@ -244,7 +246,7 @@ jobs:
           </dict></plist>
           PLIST
           fi
-          "$QT_ROOT_DIR/bin/macdeployqt" dist/ClipDeck.app -qmldir="$PWD/UI" -always-overwrite
+          "$QT_ROOT_DIR/bin/macdeployqt" dist/ClipDeck.app -qmldir="$PWD/UI" -qmldir="$PWD/../SharedUI" -always-overwrite
           plist="dist/ClipDeck.app/Contents/Info.plist"
           for item in "CFBundleIdentifier:org.clipdeck.app" "CFBundleShortVersionString:$APP_VERSION" "CFBundleVersion:$APP_VERSION"; do
             key="${item%%:*}"

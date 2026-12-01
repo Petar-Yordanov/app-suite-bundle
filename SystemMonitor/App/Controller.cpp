@@ -5,7 +5,7 @@
 #include <QSet>
 #include <QThread>
 Controller::Controller(QString path,QObject* parent):QObject(parent),settings_(path,QSettings::IniFormat){
-    options_={{"theme","System"},{"interval",1000},{"feed",""},{"refreshKey","F5"},{"searchKey","Ctrl+F"},{"settingsKey","Ctrl+,"}};
+    options_={{"theme","System"},{"interval",1000},{"feed",""},{"tcpSampling",false},{"refreshKey","F5"},{"searchKey","Ctrl+F"},{"settingsKey","Ctrl+,"}};
     for(auto key:options_.keys())if(settings_.contains(key))options_[key]=settings_.value(key);
     options_["interval"]=qBound(250,options_["interval"].toInt(),10000);
     proxy_.setSourceModel(&model_);proxy_.sort(0,Qt::DescendingOrder);
@@ -28,9 +28,9 @@ Controller::Controller(QString path,QObject* parent):QObject(parent),settings_(p
 Controller::~Controller(){timer_.stop();collectPool_.waitForDone();actionPool_.waitForDone();settings_.sync();}
 void Controller::setStatus(QString s){status_=std::move(s);emit statusChanged();}
 void Controller::refresh(){
-    if(sampling_)return;sampling_=true;bool details=(tick_++%5)==0;
-    auto sampler=sampler_;sampleWatcher_.setFuture(QtConcurrent::run(&collectPool_,[sampler,details]{
-        try{return sampler->sample(details);}
+    if(sampling_)return;sampling_=true;bool details=(tick_++%5)==0,traffic=options_["tcpSampling"].toBool();
+    auto sampler=sampler_;sampleWatcher_.setFuture(QtConcurrent::run(&collectPool_,[sampler,details,traffic]{
+        try{return sampler->sample(details,traffic);}
         catch(...){sm::Snapshot failed;failed.valid=false;failed.warning="Sampling failed; preserving the last snapshot. Retrying at the configured interval.";return failed;}
     }));
 }

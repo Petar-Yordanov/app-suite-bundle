@@ -1,5 +1,5 @@
 import QtQuick
-import "ui" as Ui
+import "qrc:/SharedUI/components" as Ui
 
 // Legacy compatibility: all buttons share the Findex-aligned FButton styling.
 Ui.FButton {

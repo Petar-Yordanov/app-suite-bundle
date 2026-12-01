@@ -1,6 +1,8 @@
 import QtQuick
 import QtQuick.Controls
 import QtWebEngine
+import "qrc:/SharedUI/theme" as Theme
+import "qrc:/SharedUI/controls" as UI
 
 WebEngineView {
     id: page
@@ -78,7 +80,7 @@ WebEngineView {
         shareDialog.pending=request
         shareDialog.open()
     }
-    Dialog {
+    UI.Dialog {
         id:shareDialog
         property var pending:null
         modal:true
@@ -88,7 +90,7 @@ WebEngineView {
         contentItem: Column {
             spacing:5
             Label { text:page.url.toString(); width:320; elide:Text.ElideRight }
-            ComboBox { id:shareType; model:["Screens","Windows"]; width:320 }
+            UI.ComboBox { id:shareType; model:["Screens","Windows"]; width:320 }
             ListView {
                 width:320;height:220;clip:true
                 model:shareDialog.pending?(shareType.currentIndex===0?shareDialog.pending.screensModel:shareDialog.pending.windowsModel):null
@@ -98,7 +100,7 @@ WebEngineView {
                     required property string display
                     width:320
                     height: chooseButton.implicitHeight
-                    Button {
+                    UI.Button {
                         id: chooseButton
                         anchors.fill: parent
                         text: shareRow.display
@@ -117,7 +119,7 @@ WebEngineView {
         }
         onClosed:{if(pending)pending.cancel();pending=null}
     }
-    Dialog {
+    UI.Dialog {
         id: permissionDialog
         property var pending: null
         modal: true
@@ -153,17 +155,17 @@ WebEngineView {
         contextMenu.link = request.linkUrl
         contextMenu.popup()
     }
-    Menu {
+    UI.Menu {
         id: contextMenu
         property url link
-        MenuItem { text: "Open link in new tab"; enabled: contextMenu.link.toString().length > 0; onTriggered: browser.newTab(contextMenu.link, tab.privateMode) }
-        MenuItem { text: "Back"; enabled: page.canGoBack; onTriggered: page.goBack() }
-        MenuItem { text: "Reload"; onTriggered: page.reload() }
-        MenuItem { text: "Copy"; onTriggered: page.triggerWebAction(WebEngineView.Copy) }
-        MenuItem { text: "Cut"; onTriggered: page.triggerWebAction(WebEngineView.Cut) }
-        MenuItem { text: "Paste"; onTriggered: page.triggerWebAction(WebEngineView.Paste) }
-        MenuItem { text: "Select all"; onTriggered: page.triggerWebAction(WebEngineView.SelectAll) }
-        MenuItem { text: "Save image"; onTriggered: page.triggerWebAction(WebEngineView.DownloadImageToDisk) }
-        MenuItem { text: "Save link"; enabled: contextMenu.link.toString().length > 0; onTriggered: page.triggerWebAction(WebEngineView.DownloadLinkToDisk) }
+        UI.MenuItem { text: "Open link in new tab"; enabled: contextMenu.link.toString().length > 0; onTriggered: browser.newTab(contextMenu.link, tab.privateMode) }
+        UI.MenuItem { text: "Back"; enabled: page.canGoBack; onTriggered: page.goBack() }
+        UI.MenuItem { text: "Reload"; onTriggered: page.reload() }
+        UI.MenuItem { text: "Copy"; onTriggered: page.triggerWebAction(WebEngineView.Copy) }
+        UI.MenuItem { text: "Cut"; onTriggered: page.triggerWebAction(WebEngineView.Cut) }
+        UI.MenuItem { text: "Paste"; onTriggered: page.triggerWebAction(WebEngineView.Paste) }
+        UI.MenuItem { text: "Select all"; onTriggered: page.triggerWebAction(WebEngineView.SelectAll) }
+        UI.MenuItem { text: "Save image"; onTriggered: page.triggerWebAction(WebEngineView.DownloadImageToDisk) }
+        UI.MenuItem { text: "Save link"; enabled: contextMenu.link.toString().length > 0; onTriggered: page.triggerWebAction(WebEngineView.DownloadLinkToDisk) }
     }
 }

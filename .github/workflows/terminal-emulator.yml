@@ -5,11 +5,13 @@ on:
     paths:
       - 'TerminalEmulator/**'
       - '.github/workflows/terminal-emulator.yml'
+      - 'SharedUI/**'
       - 'tools/publish_release.py'
   pull_request:
     paths:
       - 'TerminalEmulator/**'
       - '.github/workflows/terminal-emulator.yml'
+      - 'SharedUI/**'
       - 'tools/publish_release.py'
   workflow_dispatch:
 

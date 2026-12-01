@@ -5,11 +5,13 @@ on:
     paths:
       - 'WebBrowser/**'
       - '.github/workflows/web-browser-ios.yml'
+      - 'SharedUI/**'
       - 'tools/publish_release.py'
   pull_request:
     paths:
       - 'WebBrowser/**'
       - '.github/workflows/web-browser-ios.yml'
+      - 'SharedUI/**'
       - 'tools/publish_release.py'
   workflow_dispatch:
 

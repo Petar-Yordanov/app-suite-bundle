@@ -29,6 +29,7 @@ public:
     ~Controller() override;
     QVariantList entries() const {return entries_;}
     QVariantMap preferences() const;
+    bool strictPrivacy() const;
     QString status() const {return status_;}
     QString storageSummary() const {return summary_;}
     QString limitations() const {return native::platformLimitations();}
@@ -44,6 +45,8 @@ public:
     Q_INVOKABLE void clear();
     Q_INVOKABLE void setPaused(bool);
     Q_INVOKABLE void applySettings(int count,int maxMiB,bool persistent,QString theme,QString shortcut,bool autostart,QString feed);
+    Q_INVOKABLE void setStrictPrivacy(bool);
+    Q_INVOKABLE void setHideAfterCopy(bool);
     Q_INVOKABLE void quit();
 signals:
     void entriesChanged();
@@ -72,6 +75,7 @@ private:
     std::unique_ptr<QMenu> menu_;
     std::unique_ptr<QQmlApplicationEngine> engine_;
     QTimer clipboardPoll_,captureTimer_,queryTimer_;
+    std::unique_ptr<native::ClipboardWatcher> clipboardWatcher_;
     QVariantList entries_;
     QString query_,status_,summary_;
     bool paused_=false,ready_=false,refreshing_=false,refreshDirty_=false,settingsBusy_=false,restoring_=false,writingClipboard_=false,closing_=false,capturing_=false,retryCapture_=false;

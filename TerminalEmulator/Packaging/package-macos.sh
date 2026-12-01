@@ -14,7 +14,7 @@ cp Packaging/Info.plist dist/TerminalEmulator.app/Contents/Info.plist
 for key in CFBundleShortVersionString CFBundleVersion; do
   /usr/libexec/PlistBuddy -c "Set :$key ${APP_VERSION:-1.0.0}" dist/TerminalEmulator.app/Contents/Info.plist
 done
-"$QT_ROOT_DIR/bin/macdeployqt" dist/TerminalEmulator.app -qmldir="$PWD/UI" -always-overwrite
+"$QT_ROOT_DIR/bin/macdeployqt" dist/TerminalEmulator.app -qmldir="$PWD/UI" -qmldir="$PWD/../SharedUI" -always-overwrite
 rm -f dist/TerminalEmulator.app/Contents/PlugIns/sqldrivers/libqsqlodbc.dylib \
       dist/TerminalEmulator.app/Contents/PlugIns/sqldrivers/libqsqlpsql.dylib \
       dist/TerminalEmulator.app/Contents/PlugIns/sqldrivers/libqsqlmimer.dylib

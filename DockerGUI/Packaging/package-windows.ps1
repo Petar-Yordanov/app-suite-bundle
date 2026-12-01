@@ -6,7 +6,7 @@ if (!$exe) { throw 'dockergui.exe not found' }
 $bundle = Join-Path $PWD 'dist/DockerGUI'
 New-Item -ItemType Directory -Force $bundle, artifacts | Out-Null
 Copy-Item $exe.FullName "$bundle/dockergui.exe"
-& "$env:QT_ROOT_DIR/bin/windeployqt.exe" --release --no-compiler-runtime --qmldir "$PWD/UI" "$bundle/dockergui.exe"
+& "$env:QT_ROOT_DIR/bin/windeployqt.exe" --release --no-compiler-runtime --qmldir "$PWD/UI" --qmldir "$PWD/../SharedUI" "$bundle/dockergui.exe"
 $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
 $vs = & $vswhere -latest -version '[17.0,18.0)' -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
 $crt = Get-ChildItem (Join-Path $vs 'VC\Redist\MSVC\*\x64\Microsoft.VC143.CRT') -Directory | Sort-Object FullName -Descending | Select-Object -First 1

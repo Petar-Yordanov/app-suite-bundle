@@ -28,7 +28,7 @@ end
 
 target("screenrecorder")
     add_rules("qt.quickapp")
-    add_files("App/*.cpp", "Core/*.cpp", "Platform/Startup.cpp", "UI/resources.qrc")
+    add_files("App/*.cpp", "Core/*.cpp", "Platform/Startup.cpp", "UI/resources.qrc", "../SharedUI/SharedUI.qrc")
     add_files("App/Controller.hpp", "App/Recorder.hpp", "App/Updater.hpp", "Core/Feed.hpp", "Platform/Native.hpp")
     if use_qt_packages then add_packages("qt6quick", "qt6widgets") end
     add_frameworks("QtCore","QtGui","QtWidgets","QtQml","QtQuick","QtQuickControls2","QtNetwork","QtConcurrent")

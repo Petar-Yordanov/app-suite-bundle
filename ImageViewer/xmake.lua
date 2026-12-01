@@ -88,7 +88,7 @@ add_requires("stb 2026.03.18", {system = false})
 
 target("imageviewer")
     add_rules("qt.quickapp")
-    add_files("Core/*.cpp", "App/*.cpp", "UI/resources.qrc")
+    add_files("Core/*.cpp", "App/*.cpp", "UI/resources.qrc", "../SharedUI/SharedUI.qrc")
     add_files("App/Controller.hpp", "App/Updater.hpp")
     if use_qt_packages then add_packages("qt6quick", "qt6widgets") end
     add_frameworks("QtCore", "QtGui", "QtWidgets", "QtQml", "QtQuick", "QtQuickControls2", "QtNetwork", "QtSvg")
@@ -98,7 +98,7 @@ target_end()
 target("imageviewer-tests")
     add_rules("qt.console")
     set_default(false)
-    add_files("Core/*.cpp", "App/Controller.cpp", "App/Updater.cpp", "Tests/IntegrationTests.cpp", "UI/resources.qrc")
+    add_files("Core/*.cpp", "App/Controller.cpp", "App/Updater.cpp", "Tests/IntegrationTests.cpp", "UI/resources.qrc", "../SharedUI/SharedUI.qrc")
     add_files("App/Controller.hpp", "App/Updater.hpp")
     if use_qt_packages then add_packages("qt6quick", "qt6widgets") end
     add_frameworks("QtCore", "QtGui", "QtWidgets", "QtQml", "QtQuick", "QtQuickControls2", "QtNetwork", "QtSvg")

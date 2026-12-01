@@ -64,6 +64,31 @@ bool setAutostart(bool enabled,QString& error){
     x.writeEndElement();x.writeEndElement();x.writeEndDocument();
     if(x.hasError()||!out.commit()){error=out.errorString();return false;}return true;
 }
+// NSPasteboard has no change notification. Controller already polls
+// clipboardSequence() (the pasteboard changeCount) every 250 ms on macOS, so,
+// as on Linux, the native watcher is a no-op that only keeps the callback.
+struct ClipboardWatcher::Impl {
+    std::function<void()> callback;
+};
+ClipboardWatcher::ClipboardWatcher(std::function<void()> callback):impl_(std::make_unique<Impl>()){
+    impl_->callback=std::move(callback);
+}
+ClipboardWatcher::~ClipboardWatcher()=default;
+bool passwordManagerRunning(){
+    @autoreleasepool {
+        NSArray<NSRunningApplication*>* apps=[[NSWorkspace sharedWorkspace] runningApplications];
+        if(!apps)return true; // fail closed in strict mode, as on Windows/Linux
+        for(NSRunningApplication* app in apps){
+            NSString* bundle=[app bundleIdentifier];
+            NSString* name=[app localizedName];
+            NSString* executable=[[app executableURL] lastPathComponent];
+            for(NSString* value in @[bundle?:@"",name?:@"",executable?:@""]){
+                if([value length]&&clip::passwordManager(std::string([value UTF8String])))return true;
+            }
+        }
+        return false;
+    }
+}
 struct Hotkey::Impl {
     Hotkey* owner;
     EventHotKeyRef ref=nullptr;

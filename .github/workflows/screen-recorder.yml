@@ -5,11 +5,13 @@ on:
     paths:
       - 'ScreenRecorder/**'
       - '.github/workflows/screen-recorder.yml'
+      - 'SharedUI/**'
       - 'tools/publish_release.py'
   pull_request:
     paths:
       - 'ScreenRecorder/**'
       - '.github/workflows/screen-recorder.yml'
+      - 'SharedUI/**'
       - 'tools/publish_release.py'
   workflow_dispatch:
 

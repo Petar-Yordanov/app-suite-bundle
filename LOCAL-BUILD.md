@@ -51,6 +51,10 @@ If a package SDK lacks the additional Qt image format plugins, use the bootstrap
 
 Use the exact target names in the table. `xmake run` runs an already-built target; build first or use the bootstrap to do both. On an existing checkout with stale Xmake cache, run `xmake f -c -y -m release` once (or configure with the explicit SDK path); never commit `.xmake` or platform-specific build outputs. Add `**/.xmake/`, `**/build/`, `**/.deps/`, `**/dist/` and `**/artifacts/` to your existing root `.gitignore`. Old tracked cache files need to be untracked separately.
 
+## Shared UI (Findex style)
+
+All desktop apps use the shared Qt Quick theme and controls in `SharedUI/` (derived from Findex). Each app's `xmake.lua` compiles `../SharedUI/SharedUI.qrc` into the executable. Build apps from inside this repository so that `SharedUI/` sits next to the app folder. See `SharedUI/README.md`.
+
 ## Native prerequisites and exceptions
 
 - Linux (Ubuntu 24.04): `sudo apt install build-essential pkg-config libgl-dev libegl-dev libx11-dev libxrandr-dev libxfixes-dev libxcb-cursor0 libxkbcommon-x11-0 nasm`. Screenshot/clipboard/media player need the respective X11 development libraries. On other distros use equivalent packages.

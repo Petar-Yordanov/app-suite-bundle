@@ -5,11 +5,13 @@ on:
     paths:
       - 'ScreenshotTool/**'
       - '.github/workflows/screenshot-tool.yml'
+      - 'SharedUI/**'
       - 'tools/publish_release.py'
   pull_request:
     paths:
       - 'ScreenshotTool/**'
       - '.github/workflows/screenshot-tool.yml'
+      - 'SharedUI/**'
       - 'tools/publish_release.py'
   workflow_dispatch:
 

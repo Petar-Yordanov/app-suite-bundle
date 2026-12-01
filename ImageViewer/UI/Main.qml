@@ -3,6 +3,8 @@ import QtQuick.Window
 import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Dialogs
+import "qrc:/SharedUI/theme" as Theme
+import "qrc:/SharedUI/controls" as UI
 
 ApplicationWindow {
     id: win
@@ -11,11 +13,13 @@ ApplicationWindow {
     minimumWidth: 540; minimumHeight: 360
     title: viewer.fileName.length ? viewer.fileName + " — Image Viewer" : "Image Viewer"
     readonly property bool dark: viewer.theme === "dark" || (viewer.theme === "system" && viewer.systemDark)
-    readonly property color chrome: dark ? "#202124" : "#f7f8fa"
-    readonly property color canvas: dark ? "#151619" : "#e9ebef"
-    readonly property color line: dark ? "#3a3b40" : "#d4d8df"
-    readonly property color ink: dark ? "#eeeeef" : "#20242a"
-    readonly property color secondary: dark ? "#b0b3bb" : "#626974"
+    // Findex theme (SharedUI) follows the viewer theme preference.
+    Binding { target: Theme.AppTheme; property: "mode"; value: win.dark ? "Dark" : "Light" }
+    readonly property color chrome: Theme.AppTheme.titleBg
+    readonly property color canvas: Theme.AppTheme.bg
+    readonly property color line: Theme.AppTheme.border
+    readonly property color ink: Theme.AppTheme.text
+    readonly property color secondary: Theme.AppTheme.muted
     readonly property bool imageReady: picture.status === Image.Ready && viewer.imageUrl.length > 0
     property bool showInfo: false
     property real zoom: 1
@@ -30,10 +34,11 @@ ApplicationWindow {
     readonly property real scaleFactor: fitting ? fitScale : zoom
     color: chrome
     palette.window: chrome
-    palette.base: dark ? "#282a2e" : "#ffffff"
-    palette.button: dark ? "#303237" : "#eef0f4"
+    palette.base: Theme.AppTheme.surface3
+    palette.button: Theme.AppTheme.surface2
     palette.windowText: ink; palette.text: ink; palette.buttonText: ink
-    palette.highlight: dark ? "#578ce7" : "#2866c7"
+    palette.highlight: Theme.AppTheme.accent
+    palette.placeholderText: Theme.AppTheme.muted
     palette.highlightedText: "white"
     onVisibilityChanged: viewer.setWindowVisible(visible && visibility !== Window.Minimized)
 
@@ -62,7 +67,7 @@ ApplicationWindow {
     onHeightChanged: clampPan()
 
     FileDialog { id: chooser; title: "Open image"; fileMode: FileDialog.OpenFile; nameFilters: viewer.nameFilters; onAccepted: viewer.open(selectedFile) }
-    Dialog {
+    UI.Dialog {
         id: trashDialog; parent: Overlay.overlay; anchors.centerIn: parent
         property string expectedPath: ""
         property string expectedName: ""
@@ -71,16 +76,16 @@ ApplicationWindow {
         contentItem: Label { text: trashDialog.expectedName + " will be moved to the system trash/recycle bin."; wrapMode: Text.Wrap }
         onAccepted: viewer.moveToTrash(expectedPath)
     }
-    Dialog {
+    UI.Dialog {
         id: settings; parent: Overlay.overlay; anchors.centerIn: parent
         modal: true; title: "Settings"; width: Math.min(560, win.width - 32); height: Math.min(600, win.height - 32)
         standardButtons: Dialog.Close
-        contentItem: ScrollView {
+        contentItem: UI.ScrollView {
             clip: true; contentWidth: availableWidth
             ColumnLayout {
                 width: settings.availableWidth - 16; spacing: 12
                 Label { text: "Appearance"; font.bold: true }
-                ComboBox {
+                UI.ComboBox {
                     Layout.fillWidth: true; model: ["System", "Light", "Dark"]
                     currentIndex: viewer.theme === "light" ? 1 : viewer.theme === "dark" ? 2 : 0
                     onActivated: viewer.theme = ["system", "light", "dark"][currentIndex]
@@ -88,7 +93,7 @@ ApplicationWindow {
                 Rectangle { Layout.fillWidth: true; height: 1; color: win.line }
                 RowLayout {
                     Label { text: "Keyboard shortcuts"; font.bold: true; Layout.fillWidth: true }
-                    Button { text: "Reset"; onClicked: viewer.resetShortcuts() }
+                    UI.Button { text: "Reset"; onClicked: viewer.resetShortcuts() }
                 }
                 Label { Layout.fillWidth: true; text: "Use portable key names such as Ctrl+O, Left or F11. Empty disables a shortcut."; color: win.secondary; wrapMode: Text.Wrap }
                 Repeater {
@@ -97,7 +102,7 @@ ApplicationWindow {
                         required property var modelData
                         Layout.fillWidth: true
                         Label { text: modelData.name; Layout.fillWidth: true }
-                        TextField {
+                        UI.TextField {
                             id: shortcutEdit; Layout.preferredWidth: 145; text: viewer.shortcuts[modelData.key]; selectByMouse: true
                             onEditingFinished: { viewer.setShortcut(modelData.key, text); text = viewer.shortcuts[modelData.key] }
                             Connections { target: viewer; function onPreferencesChanged() { if (!shortcutEdit.activeFocus) shortcutEdit.text = viewer.shortcuts[modelData.key] } }
@@ -106,30 +111,30 @@ ApplicationWindow {
                 }
                 Rectangle { Layout.fillWidth: true; height: 1; color: win.line }
                 Label { text: "System integration"; font.bold: true }
-                Button { text: "Choose default image viewer"; onClicked: viewer.defaultAppSettings() }
+                UI.Button { text: "Choose default image viewer"; onClicked: viewer.defaultAppSettings() }
                 Rectangle { Layout.fillWidth: true; height: 1; color: win.line }
                 Label { text: "Automatic updates"; font.bold: true }
                 Label { Layout.fillWidth: true; text: "Optional trusted HTTPS release manifest. No account or telemetry."; color: win.secondary; wrapMode: Text.Wrap }
                 RowLayout {
                     Layout.fillWidth: true
-                    TextField { id: feed; Layout.fillWidth: true; text: viewer.updateFeed; placeholderText: "https://…/release.json"; selectByMouse: true }
-                    Button { text: "Save"; onClicked: viewer.setUpdateFeed(feed.text) }
+                    UI.TextField { id: feed; Layout.fillWidth: true; text: viewer.updateFeed; placeholderText: "https://…/release.json"; selectByMouse: true }
+                    UI.Button { text: "Save"; onClicked: viewer.setUpdateFeed(feed.text) }
                 }
                 Label { Layout.fillWidth: true; text: viewer.updater.status; wrapMode: Text.Wrap }
                 RowLayout {
-                    Button { text: "Check now"; onClicked: viewer.updater.check() }
-                    Button { text: "Install update"; enabled: viewer.updater.ready; onClicked: viewer.updater.install() }
+                    UI.Button { text: "Check now"; onClicked: viewer.updater.check() }
+                    UI.Button { text: "Install update"; enabled: viewer.updater.ready; onClicked: viewer.updater.install() }
                 }
             }
         }
     }
-    component CommandButton: ToolButton {
+    component CommandButton: UI.ToolButton {
         font.pixelSize: 15
         hoverEnabled: true
         ToolTip.visible: hovered && ToolTip.text.length > 0
         ToolTip.delay: 450
     }
-    header: ToolBar {
+    header: UI.ToolBar {
         background: Rectangle { color: win.chrome; border.color: win.line; border.width: 1 }
         height: 48
         RowLayout {
@@ -149,14 +154,14 @@ ApplicationWindow {
             CommandButton { text: "ⓘ"; checkable: true; checked: win.showInfo; onClicked: win.showInfo = checked; ToolTip.text: "Image metadata" }
             CommandButton { text: "⛶"; onClicked: win.fullscreen(); ToolTip.text: "Fullscreen" }
             CommandButton { text: "⋯"; ToolTip.text: "More actions"; onClicked: more.open()
-                Menu { id: more; y: parent.height
-                    MenuItem { text: "Reveal folder"; enabled: viewer.path.length > 0; onTriggered: viewer.reveal() }
-                    MenuItem { text: "Rotate counterclockwise"; enabled: viewer.imageWidth > 0; onTriggered: win.rotate(-90) }
-                    MenuItem { text: "Actual size"; enabled: viewer.imageWidth > 0; onTriggered: win.actual() }
-                    MenuItem { text: "Reload"; enabled: viewer.path.length > 0; onTriggered: viewer.reload() }
-                    MenuSeparator {}
-                    MenuItem { text: "Move to trash"; enabled: viewer.path.length > 0 && !viewer.busy; onTriggered: win.trash() }
-                    MenuItem { text: "Settings"; onTriggered: settings.open() }
+                UI.Menu { id: more; y: parent.height
+                    UI.MenuItem { text: "Reveal folder"; enabled: viewer.path.length > 0; onTriggered: viewer.reveal() }
+                    UI.MenuItem { text: "Rotate counterclockwise"; enabled: viewer.imageWidth > 0; onTriggered: win.rotate(-90) }
+                    UI.MenuItem { text: "Actual size"; enabled: viewer.imageWidth > 0; onTriggered: win.actual() }
+                    UI.MenuItem { text: "Reload"; enabled: viewer.path.length > 0; onTriggered: viewer.reload() }
+                    UI.MenuSeparator {}
+                    UI.MenuItem { text: "Move to trash"; enabled: viewer.path.length > 0 && !viewer.busy; onTriggered: win.trash() }
+                    UI.MenuItem { text: "Settings"; onTriggered: settings.open() }
                 }
             }
         }
@@ -178,10 +183,10 @@ ApplicationWindow {
             Column {
                 anchors.centerIn: parent; width: Math.min(350, parent.width - 40); spacing: 12
                 visible: !win.imageReady
-                BusyIndicator { anchors.horizontalCenter: parent.horizontalCenter; running: viewer.busy; visible: running; width: 40; height: 40 }
+                UI.BusyIndicator { anchors.horizontalCenter: parent.horizontalCenter; running: viewer.busy; visible: running; width: 40; height: 40 }
                 Label { anchors.horizontalCenter: parent.horizontalCenter; text: viewer.busy ? "Loading image…" : viewer.path.length ? "Unable to display image" : "Open an image"; font.pixelSize: 19; color: win.ink }
                 Label { width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap; color: win.secondary; text: viewer.path.length && !viewer.busy ? viewer.status : viewer.busy ? "" : "Drop a file here, or press Ctrl+O." }
-                Button { anchors.horizontalCenter: parent.horizontalCenter; text: "Browse images"; visible: !viewer.busy; onClicked: chooser.open() }
+                UI.Button { anchors.horizontalCenter: parent.horizontalCenter; text: "Browse images"; visible: !viewer.busy; onClicked: chooser.open() }
             }
             MouseArea {
                 anchors.fill: parent; enabled: win.imageReady
@@ -201,7 +206,7 @@ ApplicationWindow {
                 anchors.fill: parent; anchors.margins: 14; spacing: 12
                 RowLayout {
                     Label { text: "Image information"; font.bold: true; Layout.fillWidth: true }
-                    ToolButton { text: "×"; onClicked: win.showInfo = false }
+                    UI.ToolButton { text: "×"; onClicked: win.showInfo = false }
                 }
                 Label { Layout.fillWidth: true; text: viewer.fileName; wrapMode: Text.WrapAnywhere; font.bold: true }
                 Label { Layout.fillWidth: true; text: viewer.path; wrapMode: Text.WrapAnywhere; color: win.secondary; font.pixelSize: 12 }
@@ -212,7 +217,7 @@ ApplicationWindow {
                         Label { text: modelData.name; color: win.secondary; font.pixelSize: 12; width: parent.width; wrapMode: Text.Wrap }
                         Label { text: modelData.value; color: win.ink; width: parent.width; wrapMode: Text.WrapAnywhere; elide: Text.ElideNone }
                     }
-                    ScrollBar.vertical: ScrollBar {}
+                    ScrollBar.vertical: UI.ScrollBar {}
                 }
             }
         }

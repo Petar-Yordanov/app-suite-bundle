@@ -24,7 +24,7 @@ if (-not $Tool -or -not (Test-Path $Tool)) {
 $Dest = Join-Path $Project "dist\Arky"
 New-Item -ItemType Directory -Force -Path $Dest | Out-Null
 Copy-Item $Exe.FullName (Join-Path $Dest "Arky.exe") -Force
-$Args = @('--qmldir', (Join-Path $Project 'src\qml'), '--dir', $Dest)
+$Args = @('--qmldir', (Join-Path $Project 'src\qml'), '--qmldir', (Join-Path $Project '..\SharedUI'), '--dir', $Dest)
 if ($Configuration -eq 'release') { $Args += '--release' }
 else { $Args += '--debug' }
 $Args += (Join-Path $Dest "Arky.exe")

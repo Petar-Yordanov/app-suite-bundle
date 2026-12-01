@@ -39,7 +39,7 @@ deploy_qt() (
       [[ ! -f "$sql_dir/$driver" ]] || mv "$sql_dir/$driver" "$parked/"
     done
   fi
-  "$QT_ROOT_DIR/bin/macdeployqt" dist/WebBrowser.app -qmldir="$PWD/dist/deploy-qml" -libpath="$QT_ROOT_DIR/lib" -always-overwrite -codesign=-
+  "$QT_ROOT_DIR/bin/macdeployqt" dist/WebBrowser.app -qmldir="$PWD/dist/deploy-qml" -qmldir="$PWD/../SharedUI" -libpath="$QT_ROOT_DIR/lib" -always-overwrite -codesign=-
 )
 deploy_qt
 # Browser storage uses SQLite only; don't ship unavailable external drivers.

@@ -1,18 +1,22 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import "qrc:/SharedUI/theme" as Theme
+import "qrc:/SharedUI/controls" as UI
 
-Pane {
+UI.Pane {
     id: root
+    // Findex theme (SharedUI) follows the player theme (applied to the app style hints).
+    Binding { target: Theme.AppTheme; property: "mode"; value: Qt.styleHints.colorScheme === Qt.Dark ? "Dark" : "Light" }
     padding: 10
-    component CompactButton: Button { implicitWidth: Math.max(40,contentItem.implicitWidth+12); implicitHeight: 32; padding: 4 }
+    component CompactButton: UI.Button { implicitWidth: Math.max(40,contentItem.implicitWidth+12); implicitHeight: 32; padding: 4 }
     ColumnLayout {
         anchors.fill: parent
         spacing: 8
         RowLayout {
             Layout.fillWidth: true
             Label { text: player.panel === "playlist" ? "Playlist" : player.panel === "tracks" ? "Audio and subtitles" : "Settings"; font.bold: true; font.pixelSize: 18; Layout.fillWidth: true }
-            ToolButton { text: "Close"; onClicked: player.setPanel("") }
+            UI.ToolButton { text: "Close"; onClicked: player.setPanel("") }
         }
         Loader {
             Layout.fillHeight: true; Layout.fillWidth: true
@@ -25,8 +29,8 @@ Pane {
             id: listPanel
             RowLayout {
                 Layout.fillWidth: true
-                Button { text: "Add files"; onClicked: player.addDialog(); Layout.fillWidth: true }
-                Button { text: "Clear"; enabled: player.playlist.length > 0; onClicked: player.clearPlaylist() }
+                UI.Button { text: "Add files"; onClicked: player.addDialog(); Layout.fillWidth: true }
+                UI.Button { text: "Clear"; enabled: player.playlist.length > 0; onClicked: player.clearPlaylist() }
             }
             Label { text: player.playlist.length === 0 ? "No playlist. Prev / Next use the current folder." : player.playlist.length + " videos"; wrapMode: Text.WordWrap; Layout.fillWidth: true }
             ListView {
@@ -34,8 +38,8 @@ Pane {
                 Layout.fillWidth: true; Layout.fillHeight: true; clip: true
                 model: player.playlist
                 currentIndex: player.playlistIndex
-                ScrollBar.vertical: ScrollBar {}
-                delegate: ItemDelegate {
+                ScrollBar.vertical: UI.ScrollBar {}
+                delegate: UI.ItemDelegate {
                     required property string modelData
                     required property int index
                     width: links.width
@@ -57,25 +61,25 @@ Pane {
     }
     Component {
         id: trackPanel
-        ScrollView {
+        UI.ScrollView {
             contentWidth: availableWidth; clip: true
             ColumnLayout {
                 width: parent.width
                 Label { text: "Audio track"; font.bold: true }
-                ComboBox {
+                UI.ComboBox {
                     Layout.fillWidth: true; model: player.audioTracks; textRole: "label"; valueRole: "id"
                     currentIndex: indexOfValue(player.audioTrack); enabled: player.audioTracks.length > 0
                     onActivated: player.setAudioTrack(currentValue)
                 }
                 Label { text: "Subtitle track"; font.bold: true }
-                ComboBox {
+                UI.ComboBox {
                     Layout.fillWidth: true; model: player.subtitleTracks; textRole: "label"; valueRole: "id"
                     currentIndex: indexOfValue(player.subtitleTrack); enabled: player.subtitleTracks.length > 0
                     onActivated: player.setSubtitleTrack(currentValue)
                 }
-                Button { text: "Load subtitle file..."; Layout.fillWidth: true; enabled: player.hasMedia && !player.busy; onClicked: player.addSubtitleDialog() }
+                UI.Button { text: "Load subtitle file..."; Layout.fillWidth: true; enabled: player.hasMedia && !player.busy; onClicked: player.addSubtitleDialog() }
                 Label { text: "Aspect ratio"; font.bold: true }
-                ComboBox {
+                UI.ComboBox {
                     model: ["Original","4:3","16:9","16:10","21:9","239:100","1:1"]
                     Layout.fillWidth: true; currentIndex: model.indexOf(player.aspect); onActivated: player.aspect = currentText
                 }
@@ -85,13 +89,13 @@ Pane {
     }
     Component {
         id: settingsPanel
-        ScrollView {
+        UI.ScrollView {
             contentWidth: availableWidth; clip: true
             ColumnLayout {
                 width: parent.width
                 Label { text: "Theme"; font.bold: true }
-                ComboBox { model: ["system","light","dark"]; Layout.fillWidth: true; currentIndex: model.indexOf(player.theme); onActivated: player.theme = currentText }
-                CheckBox { text: "Remember playback position"; checked: player.remember; onToggled: player.remember = checked }
+                UI.ComboBox { model: ["system","light","dark"]; Layout.fillWidth: true; currentIndex: model.indexOf(player.theme); onActivated: player.theme = currentText }
+                UI.CheckBox { text: "Remember playback position"; checked: player.remember; onToggled: player.remember = checked }
                 Label { text: "Keyboard shortcuts"; font.bold: true }
                 Label { text: "Type a shortcut in Qt notation, e.g. Ctrl+P. Escape exits fullscreen."; wrapMode: Text.WordWrap; Layout.fillWidth: true; opacity: 0.75 }
                 Repeater {
@@ -102,18 +106,18 @@ Pane {
                         Label { text: modelData.label }
                         RowLayout {
                             Layout.fillWidth: true
-                            TextField { id: shortcutField; text: modelData.key; Layout.fillWidth: true; selectByMouse: true }
-                            Button { text: "Set"; onClicked: player.setShortcut(modelData.id,shortcutField.text) }
+                            UI.TextField { id: shortcutField; text: modelData.key; Layout.fillWidth: true; selectByMouse: true }
+                            UI.Button { text: "Set"; onClicked: player.setShortcut(modelData.id,shortcutField.text) }
                         }
                     }
                 }
-                Button { text: "Reset shortcuts"; onClicked: player.resetShortcuts() }
+                UI.Button { text: "Reset shortcuts"; onClicked: player.resetShortcuts() }
                 Label { text: "Updates"; font.bold: true }
-                TextField { id: feed; text: player.updateFeed; placeholderText: "HTTPS release manifest"; Layout.fillWidth: true }
-                Button { text: "Apply update feed"; onClicked: player.updateFeed=feed.text }
+                UI.TextField { id: feed; text: player.updateFeed; placeholderText: "HTTPS release manifest"; Layout.fillWidth: true }
+                UI.Button { text: "Apply update feed"; onClicked: player.updateFeed=feed.text }
                 RowLayout {
-                    Button { text: "Check"; onClicked: player.updater.check() }
-                    Button { text: "Install"; enabled: player.updater.ready; onClicked: player.updater.install() }
+                    UI.Button { text: "Check"; onClicked: player.updater.check() }
+                    UI.Button { text: "Install"; enabled: player.updater.ready; onClicked: player.updater.install() }
                 }
                 Label { text: player.updater.status; wrapMode: Text.WordWrap; Layout.fillWidth: true }
             }

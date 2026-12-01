@@ -5,7 +5,7 @@ if (!$exe) { throw 'screenrecorder.exe was not found' }
 $bundle = Join-Path $PWD 'dist/ScreenRecorder'
 New-Item -ItemType Directory -Force $bundle, artifacts | Out-Null
 Copy-Item $exe.FullName "$bundle/screenrecorder.exe"
-& "$env:QT_ROOT_DIR/bin/windeployqt.exe" --release --no-compiler-runtime --qmldir "$PWD/UI" "$bundle/screenrecorder.exe"
+& "$env:QT_ROOT_DIR/bin/windeployqt.exe" --release --no-compiler-runtime --qmldir "$PWD/UI" --qmldir "$PWD/../SharedUI" "$bundle/screenrecorder.exe"
 if ($LASTEXITCODE -ne 0) { throw 'Qt deployment failed' }
 $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
 $vs = & $vswhere -latest -version '[17.0,18.0)' -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath

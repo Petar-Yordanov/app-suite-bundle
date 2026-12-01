@@ -5,7 +5,7 @@ if (!$exe) { throw 'imageviewer.exe was not found' }
 $bundle = Join-Path $PWD 'dist/ImageViewer'
 New-Item -ItemType Directory -Force $bundle, artifacts | Out-Null
 Copy-Item $exe.FullName "$bundle/imageviewer.exe"
-& "$env:QT_ROOT_DIR/bin/windeployqt.exe" --release --no-compiler-runtime --qmldir "$PWD/UI" "$bundle/imageviewer.exe"
+& "$env:QT_ROOT_DIR/bin/windeployqt.exe" --release --no-compiler-runtime --qmldir "$PWD/UI" --qmldir "$PWD/../SharedUI" "$bundle/imageviewer.exe"
 if ($LASTEXITCODE -ne 0) { throw 'Qt deployment failed' }
 # Ensure all Qt image plugins are bundled, not just the ones seen by QML scanning.
 New-Item -ItemType Directory -Force "$bundle/imageformats" | Out-Null

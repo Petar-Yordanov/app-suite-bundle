@@ -5,11 +5,13 @@ on:
     paths:
       - 'ImageViewer/**'
       - '.github/workflows/image-viewer.yml'
+      - 'SharedUI/**'
       - 'tools/publish_release.py'
   pull_request:
     paths:
       - 'ImageViewer/**'
       - '.github/workflows/image-viewer.yml'
+      - 'SharedUI/**'
       - 'tools/publish_release.py'
   workflow_dispatch:
 

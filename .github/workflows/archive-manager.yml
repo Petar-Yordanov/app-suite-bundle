@@ -5,11 +5,13 @@ on:
     paths:
       - 'Arky/**'
       - '.github/workflows/archive-manager.yml'
+      - 'SharedUI/**'
       - 'tools/publish_release.py'
   pull_request:
     paths:
       - 'Arky/**'
       - '.github/workflows/archive-manager.yml'
+      - 'SharedUI/**'
       - 'tools/publish_release.py'
   workflow_dispatch:
 

@@ -4,6 +4,8 @@ import QtQuick.Layouts
 import QtQuick.Window
 import QtQuick.Dialogs
 import AppSuite.Terminal 1.0
+import "qrc:/SharedUI/theme" as Theme
+import "qrc:/SharedUI/controls" as UI
 
 ApplicationWindow {
     id: window
@@ -12,21 +14,24 @@ ApplicationWindow {
     visible: true
     title: "Terminal Emulator" + (controller.active ? " - " + controller.active.title : "")
     property bool dark: controller.options.theme === "Dark" || (controller.options.theme === "System" && Qt.styleHints.colorScheme === Qt.Dark)
-    property color panelColor: dark ? "#21242a" : "#f1f3f6"
-    property color lineColor: dark ? "#373c46" : "#cdd2da"
-    property color mutedColor: dark ? "#a6b0c0" : "#667180"
+    // Findex theme (SharedUI) follows the terminal theme preference.
+    Binding { target: Theme.AppTheme; property: "mode"; value: window.dark ? "Dark" : "Light" }
+    property color panelColor: Theme.AppTheme.titleBg
+    property color lineColor: Theme.AppTheme.border
+    property color mutedColor: Theme.AppTheme.muted
     property var activeView: null
     color: "transparent"
     background: Rectangle {color: "transparent"}
     palette.window: panelColor
-    palette.base: dark ? "#1a1d22" : "#ffffff"
+    palette.base: Theme.AppTheme.surface3
     palette.alternateBase: panelColor
     palette.button: panelColor
-    palette.text: dark ? "#e3e8ef" : "#232831"
-    palette.buttonText: dark ? "#e3e8ef" : "#232831"
-    palette.windowText: dark ? "#e3e8ef" : "#232831"
-    palette.highlight: dark ? "#345c96" : "#c6dcff"
-    palette.highlightedText: dark ? "#ffffff" : "#152b4c"
+    palette.text: Theme.AppTheme.text
+    palette.buttonText: Theme.AppTheme.text
+    palette.windowText: Theme.AppTheme.text
+    palette.highlight: Theme.AppTheme.selected
+    palette.highlightedText: Theme.AppTheme.text
+    palette.placeholderText: Theme.AppTheme.muted
     function newTab() {controller.newTab("")}
     function rename() {
         if (controller.currentIndex < 0) return
@@ -74,11 +79,18 @@ ApplicationWindow {
                             delegate: Rectangle {
                                 required property int index
                                 required property var modelData
-                                height: tabRow.height-2; width: 145; radius: 4
-                                color: index === controller.currentIndex ? window.palette.highlight : window.palette.base
+                                // Findex title-bar tab look (SharedUI theme).
+                                height: tabRow.height-2; width: 145; radius: 9
+                                color: index === controller.currentIndex
+                                       ? (Theme.AppTheme.isDark ? "#202633" : "#ffffff")
+                                       : (Theme.AppTheme.isDark ? "#1b2230" : "#e9edf2")
+                                border.width: 1
+                                border.color: index === controller.currentIndex
+                                              ? Theme.AppTheme.border
+                                              : (Theme.AppTheme.isDark ? "#2b3443" : "#cfd6df")
                                 RowLayout {
                                     anchors.fill: parent; spacing: 0
-                                    ToolButton {
+                                    UI.ToolButton {
                                         id: tabButton
                                         Layout.fillWidth: true
                                         text: modelData.title
@@ -86,14 +98,14 @@ ApplicationWindow {
                                         onClicked: controller.selectTab(index)
                                         onDoubleClicked: {controller.selectTab(index); window.rename()}
                                     }
-                                    ToolButton {text: "×"; onClicked: controller.closeTab(index)}
+                                    UI.ToolButton {text: "×"; onClicked: controller.closeTab(index)}
                                 }
                             }
                         }
                     }
                 }
-                ToolButton {text: "+"; onClicked: window.newTab()}
-                ComboBox {
+                UI.ToolButton {text: "+"; onClicked: window.newTab()}
+                UI.ComboBox {
                     id: shellPicker
                     Layout.preferredWidth: 168
                     model: controller.shells; textRole: "name"; valueRole: "id"
@@ -104,17 +116,17 @@ ApplicationWindow {
             RowLayout {
                 Layout.fillWidth: true; Layout.preferredHeight: 38
                 Layout.leftMargin: 6; Layout.rightMargin: 6; spacing: 2
-                ToolButton {text: "Split ↔"; onClicked: controller.split(true, "")}
-                ToolButton {text: "Split ↕"; onClicked: controller.split(false, "")}
-                ToolButton {text: "Copy"; enabled: !!window.activeView && window.activeView.hasSelection; onClicked: window.activeView.copy()}
-                ToolButton {text: "Paste"; enabled: !!window.activeView; onClicked: window.activeView.paste()}
-                ToolButton {text: "Find"; onClicked: window.toggleFind()}
-                ToolButton {text: "Rename"; onClicked: window.rename()}
-                ToolButton {text: "Duplicate"; onClicked: controller.duplicateTab(controller.currentIndex)}
-                ToolButton {text: "◀"; enabled: controller.currentIndex > 0; onClicked: controller.moveTab(controller.currentIndex,controller.currentIndex-1)}
-                ToolButton {text: "▶"; enabled: controller.currentIndex >= 0 && controller.currentIndex < controller.tabs.length-1; onClicked: controller.moveTab(controller.currentIndex,controller.currentIndex+1)}
+                UI.ToolButton {text: "Split ↔"; onClicked: controller.split(true, "")}
+                UI.ToolButton {text: "Split ↕"; onClicked: controller.split(false, "")}
+                UI.ToolButton {text: "Copy"; enabled: !!window.activeView && window.activeView.hasSelection; onClicked: window.activeView.copy()}
+                UI.ToolButton {text: "Paste"; enabled: !!window.activeView; onClicked: window.activeView.paste()}
+                UI.ToolButton {text: "Find"; onClicked: window.toggleFind()}
+                UI.ToolButton {text: "Rename"; onClicked: window.rename()}
+                UI.ToolButton {text: "Duplicate"; onClicked: controller.duplicateTab(controller.currentIndex)}
+                UI.ToolButton {text: "◀"; enabled: controller.currentIndex > 0; onClicked: controller.moveTab(controller.currentIndex,controller.currentIndex-1)}
+                UI.ToolButton {text: "▶"; enabled: controller.currentIndex >= 0 && controller.currentIndex < controller.tabs.length-1; onClicked: controller.moveTab(controller.currentIndex,controller.currentIndex+1)}
                 Item {Layout.fillWidth: true}
-                ToolButton {text: "Settings"; onClicked: settingsDialog.open()}
+                UI.ToolButton {text: "Settings"; onClicked: settingsDialog.open()}
             }
         }
     }
@@ -125,16 +137,16 @@ ApplicationWindow {
             visible: false; Layout.fillWidth: true; Layout.preferredHeight: 42; color: window.panelColor
             RowLayout {
                 anchors.fill: parent; anchors.margins: 4
-                TextField {
+                UI.TextField {
                     id: searchField
                     Layout.fillWidth: true; placeholderText: "Search terminal history…"
                     onAccepted: window.search(false)
                     Keys.onEscapePressed: window.toggleFind()
                 }
-                Button {text: "Previous"; onClicked: window.search(true)}
-                Button {text: "Next"; onClicked: window.search(false)}
+                UI.Button {text: "Previous"; onClicked: window.search(true)}
+                UI.Button {text: "Next"; onClicked: window.search(false)}
                 Label {id: searchResult; color: window.mutedColor}
-                ToolButton {text: "×"; onClicked: window.toggleFind()}
+                UI.ToolButton {text: "×"; onClicked: window.toggleFind()}
             }
         }
         Item {
@@ -159,39 +171,39 @@ ApplicationWindow {
             Label {text: "Ctrl-click links · Shift-drag to select in mouse-enabled apps"; color:window.mutedColor; font.pixelSize:11}
         }
     }
-    Dialog {
+    UI.Dialog {
         id: renameDialog
         anchors.centerIn: Overlay.overlay; width: 350; title: "Rename tab"; modal:true
         standardButtons: Dialog.Ok | Dialog.Cancel
-        TextField {id: renameField; width:renameDialog.availableWidth; onAccepted:renameDialog.accept()}
+        UI.TextField {id: renameField; width:renameDialog.availableWidth; onAccepted:renameDialog.accept()}
         onOpened: {renameField.forceActiveFocus();renameField.selectAll()}
         onAccepted: controller.renameTab(controller.currentIndex,renameField.text)
         onClosed: window.focusTerminal()
     }
-    Dialog {
+    UI.Dialog {
         id: settingsDialog
         anchors.centerIn: Overlay.overlay
         width: Math.min(window.width-40,580); height: Math.min(window.height-40,680)
         modal: true; title: "Terminal settings"; standardButtons: Dialog.Close
         onClosed: window.focusTerminal()
-        ScrollView {
+        UI.ScrollView {
             anchors.fill: parent; clip: true
             ColumnLayout {
                 width: settingsDialog.availableWidth-22; spacing:8
                 Label {text:"Appearance"; font.pixelSize:18; font.weight:Font.DemiBold}
                 RowLayout {
                     Label {text:"Theme"; Layout.fillWidth:true}
-                    ComboBox {model:["System","Light","Dark"]; currentIndex:model.indexOf(controller.options.theme); onActivated:controller.setOption("theme",currentText)}
+                    UI.ComboBox {model:["System","Light","Dark"]; currentIndex:model.indexOf(controller.options.theme); onActivated:controller.setOption("theme",currentText)}
                 }
                 RowLayout {
                     Label {text:"Font family"; Layout.fillWidth:true}
-                    TextField {text:controller.options.font; Layout.preferredWidth:210; onEditingFinished:controller.setOption("font",text)}
-                    Button {text:"Choose"; onClicked:fontDialog.open()}
+                    UI.TextField {text:controller.options.font; Layout.preferredWidth:210; onEditingFinished:controller.setOption("font",text)}
+                    UI.Button {text:"Choose"; onClicked:fontDialog.open()}
                     FontDialog {id:fontDialog; onAccepted:controller.setOption("font",selectedFont.family)}
                 }
                 RowLayout {
                     Label {text:"Font size"; Layout.fillWidth:true}
-                    SpinBox {from:8;to:40;editable:true;value:controller.options.fontSize;onValueModified:controller.setOption("fontSize",value)}
+                    UI.SpinBox {from:8;to:40;editable:true;value:controller.options.fontSize;onValueModified:controller.setOption("fontSize",value)}
                 }
                 Repeater {
                     model:[{key:"foreground",label:"Foreground"},{key:"background",label:"Background"},{key:"cursorColor",label:"Cursor color"}]
@@ -200,30 +212,30 @@ ApplicationWindow {
                         Layout.fillWidth:true
                         Label {text:modelData.label; Layout.fillWidth:true}
                         Rectangle {width:26;height:22;color:controller.options[modelData.key];border.color:window.lineColor}
-                        TextField {text:controller.options[modelData.key];Layout.preferredWidth:145;onEditingFinished:controller.setOption(modelData.key,text)}
+                        UI.TextField {text:controller.options[modelData.key];Layout.preferredWidth:145;onEditingFinished:controller.setOption(modelData.key,text)}
                     }
                 }
                 RowLayout {
                     Label {text:"Cursor shape"; Layout.fillWidth:true}
-                    ComboBox {model:["Application","Block","Underline","Beam"];currentIndex:model.indexOf(controller.options.cursor);onActivated:controller.setOption("cursor",currentText)}
+                    UI.ComboBox {model:["Application","Block","Underline","Beam"];currentIndex:model.indexOf(controller.options.cursor);onActivated:controller.setOption("cursor",currentText)}
                 }
-                CheckBox {text:"Blink cursor";checked:controller.options.blink;onToggled:controller.setOption("blink",checked)}
+                UI.CheckBox {text:"Blink cursor";checked:controller.options.blink;onToggled:controller.setOption("blink",checked)}
                 RowLayout {
                     Label {text:"Background opacity"; Layout.fillWidth:true}
-                    Slider {from:.25;to:1;value:controller.options.opacity;onMoved:controller.setOption("opacity",value)}
+                    UI.Slider {from:.25;to:1;value:controller.options.opacity;onMoved:controller.setOption("opacity",value)}
                     Label {text:Math.round(controller.options.opacity*100)+"%"}
                 }
                 Label {text:"Sessions";font.pixelSize:18;font.weight:Font.DemiBold}
                 RowLayout {
                     Label {text:"Scrollback lines (per pane, also capped by memory)";Layout.fillWidth:true;wrapMode:Text.Wrap}
-                    SpinBox {from:0;to:100000;stepSize:1000;editable:true;value:controller.options.scrollback;onValueModified:controller.setOption("scrollback",value)}
+                    UI.SpinBox {from:0;to:100000;stepSize:1000;editable:true;value:controller.options.scrollback;onValueModified:controller.setOption("scrollback",value)}
                 }
-                CheckBox {text:"Restore tabs on startup";checked:controller.options.restoreTabs;onToggled:controller.setOption("restoreTabs",checked)}
-                CheckBox {text:"Restore split pane layouts";checked:controller.options.restorePanes;onToggled:controller.setOption("restorePanes",checked)}
-                CheckBox {text:"Inherit current working directory";checked:controller.options.inheritCwd;onToggled:controller.setOption("inheritCwd",checked)}
-                Button {text:"Refresh installed shells";onClicked:controller.refreshShells()}
-                Button {text:"Clear active pane history";enabled:!!controller.active;onClicked:controller.active.clearHistory()}
-                Button {text:"Select all in active pane";enabled:!!window.activeView;onClicked:{window.activeView.selectAll();settingsDialog.close()}}
+                UI.CheckBox {text:"Restore tabs on startup";checked:controller.options.restoreTabs;onToggled:controller.setOption("restoreTabs",checked)}
+                UI.CheckBox {text:"Restore split pane layouts";checked:controller.options.restorePanes;onToggled:controller.setOption("restorePanes",checked)}
+                UI.CheckBox {text:"Inherit current working directory";checked:controller.options.inheritCwd;onToggled:controller.setOption("inheritCwd",checked)}
+                UI.Button {text:"Refresh installed shells";onClicked:controller.refreshShells()}
+                UI.Button {text:"Clear active pane history";enabled:!!controller.active;onClicked:controller.active.clearHistory()}
+                UI.Button {text:"Select all in active pane";enabled:!!window.activeView;onClicked:{window.activeView.selectAll();settingsDialog.close()}}
                 Label {text:"Keyboard shortcuts";font.pixelSize:18;font.weight:Font.DemiBold}
                 Repeater {
                     model:[
@@ -237,16 +249,16 @@ ApplicationWindow {
                         required property var modelData
                         Layout.fillWidth:true
                         Label {text:modelData.label;Layout.fillWidth:true}
-                        TextField {text:controller.options[modelData.key];Layout.preferredWidth:175;onEditingFinished:controller.setOption(modelData.key,text)}
+                        UI.TextField {text:controller.options[modelData.key];Layout.preferredWidth:175;onEditingFinished:controller.setOption(modelData.key,text)}
                     }
                 }
                 Label {text:"Updates";font.pixelSize:18;font.weight:Font.DemiBold}
                 Label {text:"Trusted HTTPS release manifest (optional)";color:window.mutedColor}
-                TextField {text:controller.options.feed;Layout.fillWidth:true;onEditingFinished:controller.setOption("feed",text)}
+                UI.TextField {text:controller.options.feed;Layout.fillWidth:true;onEditingFinished:controller.setOption("feed",text)}
                 Label {text:updater.status;Layout.fillWidth:true;wrapMode:Text.Wrap;color:window.mutedColor}
                 RowLayout {
-                    Button {text:"Check updates";onClicked:updater.check()}
-                    Button {text:"Install downloaded update";enabled:updater.ready;onClicked:updater.install()}
+                    UI.Button {text:"Check updates";onClicked:updater.check()}
+                    UI.Button {text:"Install downloaded update";enabled:updater.ready;onClicked:updater.install()}
                 }
             }
         }

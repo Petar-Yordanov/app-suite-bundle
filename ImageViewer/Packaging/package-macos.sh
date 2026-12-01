@@ -18,7 +18,7 @@ cp Packaging/Info.plist "$plist"
 for key in CFBundleShortVersionString CFBundleVersion; do
   /usr/libexec/PlistBuddy -c "Set :$key $APP_VERSION" "$plist"
 done
-"$QT_ROOT_DIR/bin/macdeployqt" dist/ImageViewer.app -qmldir="$PWD/UI" -always-overwrite
+"$QT_ROOT_DIR/bin/macdeployqt" dist/ImageViewer.app -qmldir="$PWD/UI" -qmldir="$PWD/../SharedUI" -always-overwrite
 mkdir -p dist/ImageViewer.app/Contents/Resources
 cp README.md THIRD_PARTY.md dist/ImageViewer.app/Contents/Resources/
 codesign --force --deep --sign - dist/ImageViewer.app

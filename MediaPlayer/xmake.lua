@@ -72,7 +72,7 @@ for _, name in ipairs({"mediaplayer", "mediaplayer-tests"}) do
             set_default(false)
             add_files("Tests/IntegrationTests.cpp")
         end
-        add_files("Core/*.cpp", "App/Player.cpp", "App/VideoSurface.cpp", "App/MainWindow.cpp", "App/Updater.cpp", "UI/resources.qrc")
+        add_files("Core/*.cpp", "App/Player.cpp", "App/VideoSurface.cpp", "App/MainWindow.cpp", "App/Updater.cpp", "UI/resources.qrc", "../SharedUI/SharedUI.qrc")
         add_files("App/Player.hpp", "App/Updater.hpp")
         if use_qt_packages then add_packages("qt6quick", "qt6widgets") end
         add_frameworks("QtCore", "QtGui", "QtWidgets", "QtQml", "QtQuick", "QtQuickWidgets", "QtQuickControls2", "QtNetwork")
