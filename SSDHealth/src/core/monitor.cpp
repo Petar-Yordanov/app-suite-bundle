@@ -7,12 +7,24 @@
 #include <fstream>
 #include <sstream>
 #include <cmath>
+#include <cctype>
 #include <iomanip>
+#include <locale>
 #include <unordered_set>
 #include <stdexcept>
 namespace ssd {
 namespace {
 std::string safeId(std::string v){for(auto& c:v)if(c=='\t'||c=='\n'||c=='\r')c='_';return v;}
+// Locale-independent full-string double parse. Apple libc++ has no
+// floating-point std::from_chars, so use a classic-locale stream instead and
+// keep from_chars' rules: no leading whitespace, whole field consumed.
+bool parseDouble(const std::string& s,double& out){
+    if(s.empty()||std::isspace(static_cast<unsigned char>(s.front())))return false;
+    std::istringstream in(s);in.imbue(std::locale::classic());
+    double v=0;in>>std::noskipws>>v;
+    if(in.fail()||in.peek()!=std::char_traits<char>::eof())return false;
+    out=v;return true;
+}
 }
 BoundedHistory::BoundedHistory(std::filesystem::path p):path_(std::move(p)){
     std::ifstream f(path_);std::string line;
@@ -22,8 +34,8 @@ BoundedHistory::BoundedHistory(std::filesystem::path p):path_(std::move(p)){
         if(!std::getline(in,ms,'\t')||!std::getline(in,id,'\t')||!std::getline(in,rate,'\t'))continue;
         std::int64_t stamp=0;double r=0;
         auto [end,err]=std::from_chars(ms.data(),ms.data()+ms.size(),stamp);
-        auto [rend,rerr]=std::from_chars(rate.data(),rate.data()+rate.size(),r);
-        if(err!=std::errc{}||end!=ms.data()+ms.size()||rerr!=std::errc{}||rend!=rate.data()+rate.size()||!std::isfinite(r)||r<0)continue;
+        const bool rateOk=parseDouble(rate,r);
+        if(err!=std::errc{}||end!=ms.data()+ms.size()||!rateOk||!std::isfinite(r)||r<0)continue;
         entries_.push_back({TimePoint(std::chrono::milliseconds(stamp)),id,r});
     }
     prune();
